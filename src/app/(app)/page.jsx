@@ -194,25 +194,6 @@ export default function Home() {
           </div>
           <div className="absolute top-10 w-full min-h-96 rounded-4xl bg-blue-tertiary hidden md:block z-0" />
         </div>
-        <QuestionCard
-          data={{id: "q1",
-            questionFormat: "image",
-            questionImage: "https://images.pexels.com/photos/31100425/pexels-photo-31100425/free-photo-of-vibrant-daruma-dolls-at-japanese-temple-display.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load",
-            question: "Given a rectangle of length 7cm and width 4cm, what is it's area ?",
-            solutionImage: "https://images.pexels.com/photos/31260162/pexels-photo-31260162/free-photo-of-urban-street-scene-in-japanese-city-daylight.png?auto=compress&cs=tinysrgb&w=600&lazy=load",
-            options: [
-              { id: "A", text: "25", type: "text" },
-              { id: "B", text: "26", type: "image", image: "https://images.pexels.com/photos/26244173/pexels-photo-26244173/free-photo-of-woman-collecting-cherries-to-basket-in-orchard.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load"},
-              { id: "C", text: "27", type: "image", image: "https://images.pexels.com/photos/31085625/pexels-photo-31085625/free-photo-of-small-bird-perched-on-wire-against-soft-background.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load"},
-              { id: "D", text: "28", type: "text" }
-            ],
-            hint: "Try using the formula for the area of a rectangle: length × width",
-            equation: "https://images.pexels.com/photos/29957631/pexels-photo-29957631/free-photo-of-serene-evening-coffee-in-golden-light.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load",
-            timeLimit: 10,
-            isFreePaper: true,
-            topics: ["Addition", "Substraction", "Division", "Order and Compare Numbers", "Word problmes"]}
-          }
-        />
       </div>
     </main>
   );

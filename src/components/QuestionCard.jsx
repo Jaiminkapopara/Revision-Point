@@ -1,18 +1,71 @@
-"use client"
+"use client";
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Badge } from "@/components/ui/badge"
-import { BookmarkIcon, Brain, Clock, HelpCircle, Info, LightbulbIcon } from "lucide-react"
-import { cn } from "@/lib/utils"
-import { Chip } from "./ui/chip"
-import { ConfettiButton } from "./ui/magic-ui/confetti"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+    Card,
+    CardContent,
+    CardFooter,
+    CardHeader,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
+import { Badge } from "@/components/ui/badge";
+import {
+    BookmarkIcon,
+    Brain,
+    Clock,
+    HelpCircle,
+    Info,
+    LightbulbIcon,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Chip } from "./ui/chip";
+import { ConfettiButton } from "./ui/magic-ui/confetti";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { useForm, useFieldArray } from "react-hook-form";
+import {
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+} from "@/components/ui/form";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Input } from "@/components/ui/input";
+import { levenshteinDistance } from "@/utils/fuzzy-matcher.utils.js";
+import { useMutation } from "@tanstack/react-query";
+import { createBookmarkQuestion, deleteBookmarkQuestion } from "@/services/bookmarkQuestions.services";
+import { toastError, toastSuccess } from "@/utils/toast.utils";
+
+const defaultValues = {
+    option_id: "",
+    blanks: [],
+};
+
+const schema = yup.object().shape({
+    option_id: yup.string(),
+    blanks: yup.array().of(
+        yup.object().shape({
+            sequence_number: yup.string().required("sequence number is required"),
+            answer_text: yup.string().required("answer is required"),
+        })
+    ),
+});
 
 const QuestionCard = ({
     question,
@@ -33,26 +86,75 @@ const QuestionCard = ({
     data,
     onEditQuestion,
     onBack,
-    topicOptions
+    topicOptions,
 }) => {
+    const [activeTab, setActiveTab] = useState("question");
+    const [timerRunning, setTimerRunning] = useState(false);
+    const [timeRemaining, setTimeRemaining] = useState(data?.timeLimit);
+    const [timerComplete, setTimerComplete] = useState(false);
+    const [bookmarked, setBookmarked] = useState(data?.isBookmarked);
+    const timerRef = useRef(null);
+    const confettiRef = useRef(null);
 
-    const [activeTab, setActiveTab] = useState("question")
-    const [timerRunning, setTimerRunning] = useState(false)
-    const [timeRemaining, setTimeRemaining] = useState(data?.timeLimit)
-    const [timerComplete, setTimerComplete] = useState(false)
-    const [bookmarked, setBookmarked] = useState(data?.isBookmarked)
-    const timerRef = useRef(null)
-    const confettiRef = useRef(null)
+    const form = useForm({
+        resolver: yupResolver(schema),
+        defaultValues: defaultValues,
+    });
+
+    const { fields, append } = useFieldArray({
+        name: "blanks",
+        control: form.control,
+    });
+
+    const addBookmarkQuestion = useMutation({
+        mutationFn: createBookmarkQuestion,
+        onSuccess: () => {
+            setBookmarked(true);
+            toastSuccess("Question bookmarked successfully");
+        },
+        onError: (error) => {
+            toastError(`Error bookmarking question`, error);
+        }
+    })
+
+    const removeBookmarkQuestion = useMutation({
+        mutationFn: deleteBookmarkQuestion,
+        onSuccess: () => {
+            setBookmarked(false);
+            toastSuccess("Question bookmarked successfully removed");
+        },
+        onError: (error) => {
+            toastError(`Error removing bookmarked question`, error);
+        }
+    })
+
+    const handleBookmark = () => {
+        if (bookmarked) {
+            removeBookmarkQuestion.mutate({ bookmarkQuestionId: data?.questionId });
+        } else {
+            addBookmarkQuestion.mutate({ body: { question_id: data?.questionId } });
+        }
+    }
+
+    useEffect(() => {
+        if (data?.blanks) {
+            const blankOptions = data.blanks.map((blank, index) => ({
+                sequence_number: index + 1,
+                answer_text: "",
+            }));
+            form.setValue("blanks", blankOptions);
+        }
+    }, [data]);
 
     // Timer logic
     useEffect(() => {
         if (timerRunning && timeRemaining > 0) {
             timerRef.current = setTimeout(() => {
-                setTimeRemaining((prev) => prev - 1)
-            }, 1000)
+                setTimeRemaining((prev) => prev - 1);
+            }, 1000);
         } else if (timeRemaining === 0 && timerRunning) {
-            setTimerRunning(false)
-            setTimerComplete(true)
+            setTimerRunning(false);
+            setTimerComplete(true);
             // Auto-switch to answer tab if allowed
             // if (isFreePaper || hasSubscription) {
             //     setActiveTab("answer")
@@ -61,15 +163,15 @@ const QuestionCard = ({
 
         // play count down sound before 3sec
         if (timeRemaining === 3) {
-            playCountDownSound()
+            playCountDownSound();
         }
 
         return () => {
             if (timerRef.current) {
-                clearTimeout(timerRef.current)
+                clearTimeout(timerRef.current);
             }
-        }
-    }, [timerRunning, timeRemaining, isFreePaper, hasSubscription])
+        };
+    }, [timerRunning, timeRemaining, isFreePaper, hasSubscription]);
 
     // play audio
     const playCountDownSound = () => {
@@ -91,54 +193,142 @@ const QuestionCard = ({
         if (confettiRef.current) {
             confettiRef.current.click(); // Auto-click the button
         }
-        playCorrectAnswerSound()
-    }
+        playCorrectAnswerSound();
+    };
 
     const onIncorrectAnswer = () => {
-        playIncorrectAnswerSound()
-    }
+        playIncorrectAnswerSound();
+    };
 
     // Toggle timer
     const handleTimerToggle = () => {
         // onCorrectAnswer()
         // onIncorrectAnswer()
         if (timerRunning) {
-            setTimerRunning(false)
+            setTimerRunning(false);
         } else {
-            setTimerRunning(true)
+            setTimerRunning(true);
         }
-    }
+    };
 
     // Format time as MM:SS
     const formatTime = (seconds) => {
-        const mins = Math.floor(seconds / 60)
-        const secs = seconds % 60
-        return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`
-    }
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins.toString().padStart(2, "0")}:${secs
+            .toString()
+            .padStart(2, "0")}`;
+    };
 
-    const handleBookmarkToggle = () => {
-    }
+    const showSubmitButton = () => {
+        if (
+            form.watch("option_id") ||
+            (form.watch("blanks")?.length > 0 &&
+                form.watch("blanks")?.[0]?.answer_text?.length > 0)
+        ) {
+            return true;
+        }
+    };
+
+    const handleFormSubmit = (formData) => {
+        console.log("formData", formData);
+
+        if (data?.questionType?.toLowerCase() === "mcq") {
+            const correctOption = data?.options?.find(
+                (option) => option.is_correct === 1
+            );
+
+            if (!correctOption) {
+                console.error("No correct option found!");
+                return;
+            }
+
+            if (!formData.option_id) {
+                console.error("No option selected!");
+                return;
+            }
+
+            if (formData.option_id === correctOption.option_id) {
+                onCorrectAnswer();
+            } else {
+                onIncorrectAnswer();
+            }
+        }
+
+        // Enhanced check with fuzzy match
+        if (data?.questionType?.toLowerCase() === "fill_in_blank") {
+            let allCorrect = true;
+
+            data?.blanks?.forEach((blank) => {
+                const currentBlank = formData.blanks.find(
+                    (userFill) =>
+                        Number(userFill.sequence_number) === blank.sequence_number
+                );
+
+                const correct = blank.answer_text?.trim().toLowerCase();
+                const input = currentBlank?.answer_text?.trim().toLowerCase();
+
+                const distance = levenshteinDistance(correct, input || "");
+                const maxAllowedDistance = Math.ceil(correct.length * 0.2); // allow 25% mismatch
+
+                if (!input || distance > maxAllowedDistance) {
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                onCorrectAnswer();
+            } else {
+                onIncorrectAnswer();
+            }
+        }
+    };
 
     // Calculate timer progress percentage
-    const timerProgress = (timeRemaining / data?.timeLimit) * 100
+    const timerProgress = (timeRemaining / data?.timeLimit) * 100;
 
     return (
         <Card className="w-full max-w-3xl mx-auto shadow-md hover:shadow-lg transition-shadow duration-300 relative">
+            <ConfettiButton
+                ref={confettiRef}
+                className="invisible absolute left-0 right-0 bottom-0"
+            >
+                Confetti 🎉
+            </ConfettiButton>
 
-            <ConfettiButton ref={confettiRef} className="invisible absolute left-0 right-0 bottom-0">Confetti 🎉</ConfettiButton>
-
-            <Tabs defaultValue="question" value={activeTab} onValueChange={setActiveTab}>
+            <Tabs
+                defaultValue="question"
+                value={activeTab}
+                onValueChange={setActiveTab}
+            >
                 <div className="px-6">
                     <div className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <TabsList className="grid w-40 grid-cols-2 rounded-xl">
-                            <TabsTrigger variant="primary" value="question" className="cursor-pointer">Question</TabsTrigger>
-                            <TabsTrigger variant="primary" value="answer" className="cursor-pointer">Answer</TabsTrigger>
+                            <TabsTrigger
+                                variant="primary"
+                                value="question"
+                                className="cursor-pointer"
+                            >
+                                Question
+                            </TabsTrigger>
+                            <TabsTrigger
+                                variant="primary"
+                                value="answer"
+                                className="cursor-pointer"
+                            >
+                                Answer
+                            </TabsTrigger>
                         </TabsList>
                         <div className="flex items-end space-x-2">
                             {/* premium badge */}
-                            {data?.showPremiumBadge && <Badge variant={isFreePaper ? "secondary" : "outline"} className="text-xs">
-                                {isFreePaper ? "Free" : "Premium"}
-                            </Badge>}
+                            {data?.showPremiumBadge && (
+                                <Badge
+                                    variant={isFreePaper ? "secondary" : "outline"}
+                                    className="text-xs"
+                                >
+                                    {isFreePaper ? "Free" : "Premium"}
+                                </Badge>
+                            )}
 
                             {/* timer */}
                             <TooltipProvider>
@@ -146,14 +336,20 @@ const QuestionCard = ({
                                     <TooltipTrigger asChild>
                                         <div className="flex gap-0 justify-center items-center">
                                             <Button
-                                                variant="outline" size="sm"
-                                                className={cn("flex items-center gap-1", timerRunning && "text-primary animate-pulse")}
+                                                variant="outline"
+                                                size="sm"
+                                                className={cn(
+                                                    "flex items-center gap-1",
+                                                    timerRunning && "text-primary animate-pulse"
+                                                )}
                                                 onClick={handleTimerToggle}
                                                 disabled={isPreview}
                                             >
                                                 <Clock className="h-4 w-4" />
                                                 <span className="sr-only">Timer</span>
-                                                <span className="text-sm font-medium">{formatTime(timeRemaining)}</span>
+                                                <span className="text-sm font-medium">
+                                                    {formatTime(timeRemaining)}
+                                                </span>
                                             </Button>
                                         </div>
                                     </TooltipTrigger>
@@ -166,14 +362,20 @@ const QuestionCard = ({
                             {/* question level */}
                             <Popover>
                                 <PopoverTrigger asChild>
-                                    <Button variant="outline" size="icon" className="h-8 w-8 rounded-full">
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="h-8 w-8 rounded-full"
+                                    >
                                         <Brain className="h-4 w-4" />
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-80">
                                     <div className="space-y-2">
                                         <h4 className="font-medium">Question Level</h4>
-                                        <p className="text-sm text-muted-foreground">{data?.questionLevel}</p>
+                                        <p className="text-sm text-muted-foreground capitalize">
+                                            {data?.questionLevel}
+                                        </p>
                                     </div>
                                 </PopoverContent>
                             </Popover>
@@ -181,14 +383,20 @@ const QuestionCard = ({
                             {/* hint */}
                             <Popover>
                                 <PopoverTrigger asChild>
-                                    <Button variant="outline" size="icon" className="h-8 w-8 rounded-full">
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="h-8 w-8 rounded-full"
+                                    >
                                         <LightbulbIcon className="h-4 w-4" />
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-80">
                                     <div className="space-y-2">
                                         <h4 className="font-medium">Hint</h4>
-                                        <p className="text-sm text-muted-foreground">{data?.hint}</p>
+                                        <p className="text-sm text-muted-foreground">
+                                            {data?.hint}
+                                        </p>
                                     </div>
                                 </PopoverContent>
                             </Popover>
@@ -196,7 +404,11 @@ const QuestionCard = ({
                             {/* equation */}
                             <Popover>
                                 <PopoverTrigger asChild>
-                                    <Button variant="outline" size="icon" className="h-8 w-8 rounded-full">
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="h-8 w-8 rounded-full"
+                                    >
                                         <Info className="h-4 w-4" />
                                     </Button>
                                 </PopoverTrigger>
@@ -205,10 +417,15 @@ const QuestionCard = ({
                                         <h4 className="font-medium">Relevant Equation</h4>
                                         <div className="flex justify-center relative max-w-2lg mx-auto">
                                             <Image
-                                                src={(isPreview && data?.equation?.[0]) ? URL.createObjectURL(data.equation[0]) : data.equation || "/placeholder.svg"}
+                                                src={
+                                                    isPreview && data?.equation?.[0]
+                                                        ? URL.createObjectURL(data.equation[0])
+                                                        : data.equation || "/placeholder.svg"
+                                                }
                                                 alt="Question"
                                                 width={400}
                                                 height={400}
+                                                unoptimized
                                                 className="w-full h-auto object-contain rounded-lg shadow-md"
                                             />
                                         </div>
@@ -223,12 +440,19 @@ const QuestionCard = ({
                                         <Button
                                             variant="outline"
                                             size="icon"
-                                            className={cn("h-8 w-8 rounded-full", bookmarked && "text-primary fill-primary")}
-                                            onClick={handleBookmarkToggle}
-                                            disabled={isPreview}
+                                            className={cn(
+                                                "h-8 w-8 rounded-full",
+                                                bookmarked && "text-primary fill-primary"
+                                            )}
+                                            onClick={handleBookmark}
+                                            // disabled={isPreview}
                                         >
-                                            <BookmarkIcon className={cn("h-4 w-4", bookmarked && "fill-current")} />
-                                            <span className="sr-only">{bookmarked ? "Remove bookmark" : "Add bookmark"}</span>
+                                            <BookmarkIcon
+                                                className={cn("h-4 w-4", bookmarked && "fill-current")}
+                                            />
+                                            <span className="sr-only">
+                                                {bookmarked ? "Remove bookmark" : "Add bookmark"}
+                                            </span>
                                         </Button>
                                     </TooltipTrigger>
                                     <TooltipContent>
@@ -236,22 +460,23 @@ const QuestionCard = ({
                                     </TooltipContent>
                                 </Tooltip>
                             </TooltipProvider>
-
                         </div>
                     </div>
                 </div>
 
                 {timerRunning && (
                     <div className="px-6 pb-2">
-                        <Progress value={timerProgress} className="h-1" indicatorClassName="bg-blue-primary" />
+                        <Progress
+                            value={timerProgress}
+                            className="h-1"
+                            indicatorClassName="bg-blue-primary"
+                        />
                     </div>
                 )}
 
                 <CardContent className="">
                     <TabsContent value="question" className="mt-0 space-y-4">
-
                         <div className="prose dark:prose-invert max-w-none space-y-4">
-
                             {/* Question */}
                             <div className="prose dark:prose-invert max-w-none">
                                 {data.questionFormat === "text" ? (
@@ -260,10 +485,15 @@ const QuestionCard = ({
                                     data.questionImage && (
                                         <div className="flex justify-center relative max-w-2lg mx-auto">
                                             <Image
-                                                src={(isPreview && data?.questionImage?.[0]) ? URL.createObjectURL(data.questionImage[0]) : data.questionImage || "/placeholder.svg"}
+                                                src={
+                                                    isPreview && data?.questionImage?.[0]
+                                                        ? URL.createObjectURL(data.questionImage[0])
+                                                        : data.questionImage || "/placeholder.svg"
+                                                }
                                                 alt="Question"
                                                 width={800}
                                                 height={800}
+                                                unoptimized
                                                 className="w-full h-auto object-contain rounded-lg shadow-md"
                                             />
                                         </div>
@@ -271,10 +501,16 @@ const QuestionCard = ({
                                 )}
                             </div>
 
-                            {/* Options */}
-                            {data?.options?.length > 0 && (
-                                <div className="space-y-2">
-                                    <h3 className="text-md text-muted-foreground">Options:</h3>
+                            <Form {...form}>
+                                <form
+                                    onSubmit={form.handleSubmit(handleFormSubmit)}
+                                    className="space-y-2"
+                                >
+                                    {/* Options */}
+                                    {data?.options?.length > 0 &&
+                                        data?.questionType === "mcq" && (
+                                            <div className="space-y-2">
+                                                {/* <h3 className="text-md text-muted-foreground">Options:</h3>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         {data?.options.map((option, index) => (
                                             <div key={index} className="flex items-start gap-2 relative max-w-lg">
@@ -286,32 +522,136 @@ const QuestionCard = ({
                                                         <Image
                                                             src={(isPreview && option?.image?.[0]) ? URL.createObjectURL(option.image[0]) : option.image || "/placeholder.svg"}
                                                             alt={`Option ${String.fromCharCode(65 + index)}`}
-                                                            width={300}
+                                                            width={200}
                                                             height={300}
-                                                            className="w-full h-auto max-h-40 bg-red-900 object-fit rounded-lg shadow-md"
+                                                            unoptimized 
+                                                            className="flex-1 h-auto max-h-40 object-fit rounded-lg shadow-md"
                                                         />
                                                     )
                                                 )}
                                             </div>
                                         ))}
-                                    </div>
-                                </div>
-                            )}
+                                    </div> */}
+                                                <FormField
+                                                    control={form.control}
+                                                    name="option_id"
+                                                    render={({ field }) => (
+                                                        <FormItem className="space-y-2">
+                                                            <FormLabel className="text-muted-foreground">
+                                                                Options:
+                                                            </FormLabel>
+                                                            <FormControl>
+                                                                <RadioGroup
+                                                                    onValueChange={field.onChange}
+                                                                    defaultValue={field.value}
+                                                                    className="grid grid-cols-1 md:grid-cols-2 gap-4"
+                                                                >
+                                                                    {data?.options.map((option, index) => (
+                                                                        <FormItem
+                                                                            key={index}
+                                                                            className="flex items-start gap-2 relative max-w-lg"
+                                                                        >
+                                                                            <FormControl>
+                                                                                <div className="flex gap-2 justify-center items-center">
+                                                                                    <RadioGroupItem
+                                                                                        value={option?.option_id}
+                                                                                    />
+                                                                                    <span className="text-muted-foreground">
+                                                                                        {String.fromCharCode(65 + index)})
+                                                                                    </span>
+                                                                                </div>
+                                                                            </FormControl>
+                                                                            {option.format === "text" ? (
+                                                                                <span className="text-muted-foreground">
+                                                                                    {option.text}
+                                                                                </span>
+                                                                            ) : (
+                                                                                option.image && (
+                                                                                    <Image
+                                                                                        src={
+                                                                                            isPreview && option?.image?.[0]
+                                                                                                ? URL.createObjectURL(
+                                                                                                    option.image[0]
+                                                                                                )
+                                                                                                : option.image ||
+                                                                                                "/placeholder.svg"
+                                                                                        }
+                                                                                        alt={`Option ${String.fromCharCode(
+                                                                                            65 + index
+                                                                                        )}`}
+                                                                                        width={200}
+                                                                                        height={300}
+                                                                                        unoptimized
+                                                                                        className="flex-1 h-auto max-h-40 object-fit rounded-lg shadow-md"
+                                                                                    />
+                                                                                )
+                                                                            )}
+                                                                        </FormItem>
+                                                                    ))}
+                                                                </RadioGroup>
+                                                            </FormControl>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+                                            </div>
+                                        )}
+
+                                    {/* Fill in the blank */}
+                                    {data?.blanks?.length > 0 &&
+                                        data.questionType === "fill_in_blank" && (
+                                            <div className="grid md:grid-cols-2 grid-cols-1 gap-4">
+                                                {fields.map((field, index) => (
+                                                    <FormField
+                                                        control={form.control}
+                                                        name={`blanks.${index}.answer_text`}
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <FormControl>
+                                                                    <Input
+                                                                        className=""
+                                                                        placeholder={`Enter ${index + 1
+                                                                            } fill in blank`}
+                                                                        {...field}
+                                                                    />
+                                                                </FormControl>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                ))}
+                                            </div>
+                                        )}
+
+                                    {showSubmitButton() && (
+                                        <div className="flex justify-end">
+                                            <Button type="submit" variant="gradient">
+                                                Submit
+                                            </Button>
+                                        </div>
+                                    )}
+                                </form>
+                            </Form>
                         </div>
                     </TabsContent>
 
                     <TabsContent value="answer" className="mt-0 space-y-4">
-                        {(isFreePaper || hasSubscription || isPreview) ? (
+                        {isFreePaper || hasSubscription || isPreview ? (
                             <div className="prose dark:prose-invert max-w-none">
                                 <div className={"relative w-full max-w-2lg mx-auto"}>
                                     {/* Show a loading placeholder while the image loads */}
 
                                     <Image
-                                        src={(isPreview && data?.solutionImage?.[0]) ? URL.createObjectURL(data.solutionImage[0]) : data.solutionImage}
+                                        src={
+                                            isPreview && data?.solutionImage?.[0]
+                                                ? URL.createObjectURL(data.solutionImage[0])
+                                                : data.solutionImage
+                                        }
                                         alt={"solution"}
                                         width={800} // Set a high width to ensure quality
-                                        height={800} // Set a high height, but controlled via styles
-                                        className="w-full h-auto object-contain rounded-lg shadow-lg dark:invert dark:opacity-80"
+                                        height={500} // Set a high height, but controlled via styles
+                                        unoptimized
+                                        className="w-full h-auto object-contain rounded-lg shadow-lg"
                                         // onLoadingComplete={() => setLoading(false)}
                                         priority // Loads the image faster
                                     />
@@ -322,9 +662,12 @@ const QuestionCard = ({
                                 <HelpCircle className="h-12 w-12 text-muted-foreground" />
                                 <h3 className="text-lg font-medium">Answer Locked</h3>
                                 <p className="text-sm text-muted-foreground max-w-md">
-                                    This answer is only available to subscribers or after the timer completes.
+                                    This answer is only available to subscribers or after the
+                                    timer completes.
                                 </p>
-                                <Button variant="primary" className="mt-2">Buy Plan</Button>
+                                <Button variant="primary" className="mt-2">
+                                    Buy Plan
+                                </Button>
                             </div>
                         )}
                     </TabsContent>
@@ -338,7 +681,9 @@ const QuestionCard = ({
                         <span className="font-medium text-nowrap">Topics :</span>
                         <div className="flex flex-wrap items-center gap-2">
                             {data?.topics?.map((topic) => {
-                                const currentTopic = topicOptions?.find((t) => t.value === topic);
+                                const currentTopic = topicOptions?.find(
+                                    (t) => t.value === topic
+                                );
                                 return (
                                     <Chip
                                         key={topic}
@@ -358,15 +703,21 @@ const QuestionCard = ({
                 )}
 
                 <div className="text-xs text-muted-foreground text-center w-full">
-                    {timerComplete ? "Time's up! Answer revealed." : "Complete the timer to reveal the answer."}
+                    {timerComplete
+                        ? "Time's up! Answer revealed."
+                        : "Complete the timer to reveal the answer."}
                 </div>
 
-                {isPreview && <div className="w-full flex justify-between border-t p-2">
-                    <Button variant="outline" onClick={onBack}>Back</Button>
-                </div>}
+                {isPreview && (
+                    <div className="w-full flex justify-between border-t p-2">
+                        <Button variant="outline" onClick={onBack}>
+                            Back
+                        </Button>
+                    </div>
+                )}
             </CardFooter>
-        </Card >
-    )
-}
+        </Card>
+    );
+};
 
-export default QuestionCard
+export default QuestionCard;

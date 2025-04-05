@@ -1,6 +1,6 @@
 import { toast } from "sonner"
 
-const isProduction = process.env.NEXT_PUBLIC_PROD === true;
+const isProduction = process.env.NEXT_PUBLIC_PROD === "true";
 
 export const toastError = (title, errorMessage) => {
     const finalErrorMessage = isProduction ? errorMessage?.err?.error || JSON.stringify(errorMessage) : JSON.stringify(errorMessage);

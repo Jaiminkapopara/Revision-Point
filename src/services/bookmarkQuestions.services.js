@@ -19,6 +19,7 @@ export const getUserBookmarkQuestions = async () => {
 }
 
 export const createBookmarkQuestion = async (data) => {
+    console.log("data", data);
     try {
         const response = await api.post('/bookmark-questions/', data.body);
         return { success: true, data: response.data };

@@ -28,8 +28,6 @@ const QuestionList = ({ currentPaperId, setSelectedQuestion, setIsQuestionEdit, 
     enabled: !!currentPaperId
   })
 
-  console.log("questions", questions)
-
   useEffect(() => {
     if (questionsError) {
       toastError(`Error while fetching questions`, questionsError)

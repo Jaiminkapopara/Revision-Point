@@ -2,7 +2,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { getCookie } from "./cookies.utils";
 
-const isProduction = process.env.NEXT_PUBLIC_PROD === true;
+const isProduction = process.env.NEXT_PUBLIC_PROD === "true";
 
 
 const BASE_URL = isProduction ? process.env.NEXT_PUBLIC_BASE_URL_PROD : process.env.NEXT_PUBLIC_BASE_URL_LOCAL;

@@ -69,7 +69,6 @@ const page = () => {
                 </div>
                 <Separator />
                 <div className=''>
-                    {paperId}
                     <QuestionList
                         currentPaperId={paperId}
                         setSelectedQuestion={setSelectedQuestion}
