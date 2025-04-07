@@ -7,12 +7,14 @@ import AcademicPaperTable from './components/AcademicPaperTable'
 import { useQuery } from '@tanstack/react-query'
 import { QUERY_KEYS as BOARD_QUERY_KEYS } from '../education-boards/utils/constants'
 import { QUERY_KEYS as SUBJECT_QUERY_KEYS } from '../subjects/utils/constants'
+import { QUERY_KEYS as PAPER_GROUPS_QUERY_KEYS } from '../paper-groups/utils/constants'
 import { getAllEducationBoards } from '@/services/educationBoards.services'
 import { getAllSubjects } from '@/services/subjects.services'
 import { Button } from '@/components/ui/button'
 import { Plus } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { toastError } from '@/utils/toast.utils'
+import { getActivePaperGroups } from '@/services/paperGroups.services'
 
 const page = () => {
 
@@ -32,6 +34,12 @@ const page = () => {
         select: data => data.data.result
     })
 
+    const { data: paperGroups, isLoading: paperGroupLoading, error: paperGroupError} = useQuery({
+        queryKey: PAPER_GROUPS_QUERY_KEYS.ACTIVE_PAPER_GROUPS, 
+        queryFn: getActivePaperGroups,
+        select: data => data.data.result
+    })
+
     // TODO: check how error comes here for second parameter
     useEffect(() => {
         if (boardsError) {
@@ -40,7 +48,10 @@ const page = () => {
         if (subjectsError) {
             toastError("Error while fetching subjects", subjectsError)
         }
-    }, [boardsError, subjectsError])
+        if (paperGroupError) {
+            toastError("Error while fetching paper groups", paperGroupError)
+        }
+    }, [boardsError, subjectsError, paperGroupError])
 
     const boardOptions = useMemo(() => {
         if (boards) {
@@ -66,6 +77,16 @@ const page = () => {
         return []
     }, [subjects])
 
+    const paperGroupsOptions = useMemo(() => {
+        if(paperGroups){
+            return paperGroups.map(group => ({
+                value: group.paper_group_id,
+                label: group.paper_group_title
+            }))
+        }
+        return []
+    })
+
     const handleOpenPaperForm = () => {
         setShowPaperForm(true)
         setIsPaperEdit(false)
@@ -87,6 +108,8 @@ const page = () => {
                 selectedData={selectedPaper}
                 educationBoardOptions={boardOptions}
                 subjectOptions={subjectOptions}
+                paperGroupsOptions={paperGroupsOptions}
+                isOptionsLoading={boardsLoading || subjectsLoading || paperGroupLoading}
             />
             <div className='space-y-1'>
                 <div className='flex justify-end gap-2'>

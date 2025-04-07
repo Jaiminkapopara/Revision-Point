@@ -55,11 +55,19 @@ const AcademicPaperTable = ({ setSelectedPaper, setIsPaperEdit, setShowPaperForm
     {
       header: "Paper Title",
       accessorKey: "paper_title",
+      cell: ({ cell }) => (
+        <div className="flex items-center gap-2 min-w-40">{cell.getValue()}</div>
+      ),
       enableSorting: false
     },
     {
-      header: "Paper Description",
+      header: "Description",
       accessorKey: "paper_description",
+      enableSorting: false
+    },
+    {
+      header: "Group",
+      accessorKey: "paper_group_title",
       enableSorting: false
     },
     {

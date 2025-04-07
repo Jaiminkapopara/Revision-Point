@@ -19,6 +19,7 @@ import { createAcademicPaper, getAcademicPaperById, updateAcademicPaper } from '
 import { FileInput, FileUploader, FileUploaderContent, FileUploaderItem } from '@/components/ui/file-upload';
 import { UploadCloud } from 'lucide-react';
 import Image from 'next/image';
+import ReactSelect from '@/components/ui/react-select/react-select';
 
 const schema = yup.object().shape({
   paper_title: yup.string().required("Paper Name is required"),
@@ -33,6 +34,7 @@ const schema = yup.object().shape({
   paper_image_path: yup.mixed().notRequired(),
   is_premium: yup.number().required("Is Premium is required"),
   status: yup.string().notRequired(),
+  paper_group_id: yup.string().required("Paper Group is required")
 })
 
 const defaultValues = {
@@ -48,9 +50,10 @@ const defaultValues = {
   paper_image_path: '',
   is_premium: 1,
   status: 'active',
+  paper_group_id: null
 }
 
-const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoardOptions, subjectOptions }) => {
+const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoardOptions, subjectOptions, paperGroupsOptions, isOptionsLoading }) => {
 
   const queryClient = useQueryClient();
 
@@ -58,7 +61,6 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
     resolver: yupResolver(schema),
     defaultValues: defaultValues,
   });
-  console.log("form", form.watch("paper_image_path"))
 
   const { data: paper, isLoading: isPaperLoading, error: paperError } = useQuery({
     queryKey: QUERY_KEYS.PAPER_BY_ID(selectedData?.paper_id),
@@ -168,6 +170,26 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
 
                 <FormField
                   control={form.control}
+                  name="paper_group_id"
+                  render={({ field }) => (
+                    <FormItem className="col-span-1">
+                      <FormLabel required>Paper Group</FormLabel>
+                      <FormControl>
+                        <ReactSelect
+                          options={paperGroupsOptions}
+                          placeholder=""
+                          value={paperGroupsOptions ? paperGroupsOptions.find((option) => option.value === field.value) : null}
+                          onChange={(e) => field.onChange(e.value)}
+                          isLoading={isOptionsLoading}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="board_id"
                   render={({ field }) => (
                     <FormItem className="col-span-1">
@@ -175,9 +197,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                       <FormControl>
                         <Select onValueChange={field.onChange} value={field.value} >
                           <FormControl>
-                            <SelectTrigger
-                              variant='ringShadow'
-                            >
+                            <SelectTrigger variant='ringShadow' isLoading={isOptionsLoading}>
                               <SelectValue />
                             </SelectTrigger>
                           </FormControl>
@@ -207,9 +227,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                       <FormControl>
                         <Select onValueChange={field.onChange} value={field.value} >
                           <FormControl>
-                            <SelectTrigger
-                              variant='ringShadow'
-                            >
+                            <SelectTrigger variant='ringShadow' isLoading={isOptionsLoading}>
                               <SelectValue />
                             </SelectTrigger>
                           </FormControl>
