@@ -76,6 +76,11 @@ const AcademicPaperTable = ({ setSelectedPaper, setIsPaperEdit, setShowPaperForm
       enableSorting: false
     },
     {
+      header: "School",
+      accessorKey: "school_name",
+      enableSorting: false
+    },
+    {
       header: "Subject",
       accessorKey: "subject_name",
       enableSorting: false

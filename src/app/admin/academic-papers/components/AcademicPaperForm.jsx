@@ -24,7 +24,8 @@ import ReactSelect from '@/components/ui/react-select/react-select';
 const schema = yup.object().shape({
   paper_title: yup.string().required("Paper Name is required"),
   paper_description: yup.string().notRequired(),
-  board_id: yup.string().required("Paper is required"),
+  board_id: yup.string().required("Board is required"),
+  school_id: yup.string().required("School is required"),
   subject_id: yup.string().required("Subject is required"),
   paper_year: yup.number().required("Year is required"),
   difficulty_level: yup.string().required("Difficulty Level is required"),
@@ -41,6 +42,7 @@ const defaultValues = {
   paper_title: '',
   paper_description: '',
   board_id: '',
+  school_id: '',
   subject_id: '',
   paper_year: null,
   difficulty_level: '',
@@ -53,7 +55,7 @@ const defaultValues = {
   paper_group_id: null
 }
 
-const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoardOptions, subjectOptions, paperGroupsOptions, isOptionsLoading }) => {
+const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoardOptions, subjectOptions, paperGroupsOptions, schoolOptions, isOptionsLoading }) => {
 
   const queryClient = useQueryClient();
 
@@ -212,6 +214,26 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                             ))}
                           </SelectContent>
                         </Select>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="school_id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel required>School</FormLabel>
+                      <FormControl>
+                        <ReactSelect
+                          value={schoolOptions ? schoolOptions.find((option) => field.value === option.value) : null}
+                          onChange={(e) => field.onChange(e.value)}
+                          options={schoolOptions}
+                          placeholder=''
+                          isLoading={isOptionsLoading}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>

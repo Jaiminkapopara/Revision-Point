@@ -29,7 +29,11 @@ export const getPaperGroupById = async (data) => {
 
 export const createPaperGroup = async (data) => {
     try {
-        const response = await api.post(`/paper-groups/`, data.body);
+        const response = await api.post(`/paper-groups/`, data.body, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
         return { success: true, data: response.data };
     } catch (error) {
         throw handleApiError(error);
@@ -38,7 +42,11 @@ export const createPaperGroup = async (data) => {
 
 export const updatePaperGroup = async (data) => {
     try {
-        const response = await api.put(`/paper-groups/${data.paperGroupId}`, data.body);
+        const response = await api.put(`/paper-groups/${data.paperGroupId}`, data.body, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
         return { success: true, data: response.data };
     } catch (error) {
         throw handleApiError(error);

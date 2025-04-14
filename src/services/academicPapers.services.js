@@ -18,6 +18,15 @@ export const getActiveAcademicPapers = async () => {
     }
 }
 
+export const getActiveAcademicPapersByGroupId = async (data) => {
+    try{
+        const response = await api.get(`/academic-papers/paper-groups/${data.paperGroupId}/active`) 
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+} 
+
 export const getAcademicPaperById = async (data) => {
     try {
         const response = await api.get(`/academic-papers/${data.paperId}`);

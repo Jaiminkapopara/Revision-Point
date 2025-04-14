@@ -65,3 +65,14 @@ export const QUESTION_TYPES_OPTIONS = [
         label: "Fill In Blank"
     }
 ]
+
+export const PLAN_OPTIONS = [
+    {
+        value: 1,
+        label: "Premium"
+    },
+    {
+        value: 0,
+        label: "Free"
+    }
+]

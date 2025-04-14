@@ -14,7 +14,7 @@ const RETRY_INTERVAL = 100;
 const logoutUser = () => {
     toast.error("Session expired, please sign in again");
     localStorage.clear();
-    // window.location.href = "/sign-in";
+    window.location.href = "/sign-in";
 };
 
 export const authApi = axios.create({

@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import { QUERY_KEYS as BOARD_QUERY_KEYS } from '../education-boards/utils/constants'
 import { QUERY_KEYS as SUBJECT_QUERY_KEYS } from '../subjects/utils/constants'
 import { QUERY_KEYS as PAPER_GROUPS_QUERY_KEYS } from '../paper-groups/utils/constants'
+import { QUERY_KEYS as SCHOOL_QUERY_KEYS } from '../schools/utils/constants'
 import { getAllEducationBoards } from '@/services/educationBoards.services'
 import { getAllSubjects } from '@/services/subjects.services'
 import { Button } from '@/components/ui/button'
@@ -15,6 +16,7 @@ import { Plus } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { toastError } from '@/utils/toast.utils'
 import { getActivePaperGroups } from '@/services/paperGroups.services'
+import { getActiveSchools } from '@/services/schools.services'
 
 const page = () => {
 
@@ -34,9 +36,15 @@ const page = () => {
         select: data => data.data.result
     })
 
-    const { data: paperGroups, isLoading: paperGroupLoading, error: paperGroupError} = useQuery({
-        queryKey: PAPER_GROUPS_QUERY_KEYS.ACTIVE_PAPER_GROUPS, 
+    const { data: paperGroups, isLoading: paperGroupLoading, error: paperGroupError } = useQuery({
+        queryKey: PAPER_GROUPS_QUERY_KEYS.ACTIVE_PAPER_GROUPS,
         queryFn: getActivePaperGroups,
+        select: data => data.data.result
+    })
+
+    const { data: schools, isLoading: schoolsLoading, error: schoolsError } = useQuery({
+        queryKey: SCHOOL_QUERY_KEYS.ACTIVE_SCHOOLS,
+        queryFn: getActiveSchools,
         select: data => data.data.result
     })
 
@@ -51,7 +59,10 @@ const page = () => {
         if (paperGroupError) {
             toastError("Error while fetching paper groups", paperGroupError)
         }
-    }, [boardsError, subjectsError, paperGroupError])
+        if (schoolsError) {
+            toastError("Error while fetching schools", schoolsError)
+        }
+    }, [boardsError, subjectsError, paperGroupError, schoolsError])
 
     const boardOptions = useMemo(() => {
         if (boards) {
@@ -78,14 +89,24 @@ const page = () => {
     }, [subjects])
 
     const paperGroupsOptions = useMemo(() => {
-        if(paperGroups){
+        if (paperGroups) {
             return paperGroups.map(group => ({
                 value: group.paper_group_id,
                 label: group.paper_group_title
             }))
         }
         return []
-    })
+    }, [paperGroups])
+
+    const schoolOptions = useMemo(() => {
+        if (schools) {
+            return schools.map(school => ({
+                value: school.school_id,
+                label: school.school_name
+            }))
+        }
+        return []
+    }, [schools])
 
     const handleOpenPaperForm = () => {
         setShowPaperForm(true)
@@ -109,7 +130,8 @@ const page = () => {
                 educationBoardOptions={boardOptions}
                 subjectOptions={subjectOptions}
                 paperGroupsOptions={paperGroupsOptions}
-                isOptionsLoading={boardsLoading || subjectsLoading || paperGroupLoading}
+                schoolOptions={schoolOptions}
+                isOptionsLoading={boardsLoading || subjectsLoading || paperGroupLoading || schoolsLoading}
             />
             <div className='space-y-1'>
                 <div className='flex justify-end gap-2'>

@@ -1,0 +1,301 @@
+"use client"
+
+import { getActivePaperCategories } from "@/services/paperCategories.services"
+import { toastError } from "@/utils/toast.utils"
+import { useQuery } from "@tanstack/react-query"
+import { useEffect, useMemo } from "react"
+import { QUERY_KEYS as PAPERS_QUERY_KEYS } from '@/app/admin/academic-papers/utils/constants'
+import { QUERY_KEYS as PAPER_GROUPS_QUERY_KEYS } from '@/app/admin/paper-groups/utils/constants'
+import { QUERY_KEYS as SCHOOL_QUERY_KEYS } from '@/app/admin/schools/utils/constants'
+import { useParams, usePathname, useRouter } from "next/navigation"
+import { getActiveAcademicPapers, getActiveAcademicPapersByGroupId } from "@/services/academicPapers.services"
+import { Button } from "@/components/ui/button"
+import { flexRender, getCoreRowModel, getFacetedRowModel, getFacetedUniqueValues, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { BookOpen, CalendarDays, ChevronDown, ChevronUp, Download, Loader, Lock, LockOpen, Medal, NotebookPen, Sparkles, Star, Timer, Trophy } from "lucide-react"
+import CatLoader from "@/components/loaders/CatLoader"
+import { cn } from "@/lib/utils"
+import Image from "next/image"
+import { getPaperGroupById } from "@/services/paperGroups.services"
+import { Chip } from "@/components/ui/chip"
+import PaperTableToolbar from "./components/PaperTableToolbar"
+import { getActiveSchools } from "@/services/schools.services"
+import DownloadButton from "@/components/common/DownloadButton"
+
+const columnsMapping = {
+  paper_title: "Paper Title",
+  school_id: "School",
+  paper_year: "Year",
+  difficulty_level: "Difficulty Level",
+  duration: "Duration",
+  total_marks: "Total Marks",
+  is_premium: "Plan",
+  actions: "Actions"
+}
+
+export default function Page() {
+
+  const pathname = usePathname();
+  const router = useRouter();
+  const { groupId } = useParams()
+
+  const { data: activePapers, isLoading: activePapersLoading, error: activePapersError } = useQuery({
+    queryKey: PAPERS_QUERY_KEYS.ACTIVE_PAPERS_BY_GROUP_ID(groupId),
+    queryFn: () => getActiveAcademicPapersByGroupId({ paperGroupId: groupId }),
+    select: data => data.data.result,
+    enabled: !!groupId
+  })
+
+  const { data: paperGroup, isLoading: paperGroupLoading, error: paperGroupError } = useQuery({
+    queryKey: PAPER_GROUPS_QUERY_KEYS.PAPER_GROUP_BY_ID(groupId),
+    queryFn: () => getPaperGroupById({ paperGroupId: groupId }),
+    select: data => data.data.result,
+    enabled: !!groupId
+  })
+
+  const { data: schools, isLoading: schoolsLoading, error: schoolsError } = useQuery({
+    queryKey: SCHOOL_QUERY_KEYS.ACTIVE_SCHOOLS,
+    queryFn: getActiveSchools,
+    select: data => data.data.result
+  })
+
+  useEffect(() => {
+    if (activePapersError) {
+      toastError(`Error while fetching papers`, activePapersError)
+    }
+    if (paperGroupError) {
+      toastError(`Error while fetching paper group`, paperGroupError)
+    }
+    if (schoolsError) {
+      toastError("Error while fetching schools", schoolsError)
+    }
+  }, [activePapersError, paperGroupError, schoolsError])
+
+  const schoolOptions = useMemo(() => {
+    if (schools) {
+      return schools.map(school => ({
+        value: school.school_id,
+        label: school.school_name
+      }))
+    }
+    return []
+  }, [schools])
+
+  const columns = useMemo(() => [
+    {
+      header: <div className="flex items-center gap-2"><BookOpen size={18} />Paper Title</div>,
+      accessorKey: "paper_title",
+      cell: ({ cell }) => (
+        <div className="flex items-center gap-2 min-w-40">{cell.getValue()}</div>
+      ),
+      enableSorting: false
+    },
+    {
+      header: <div className="flex items-center gap-2"><BookOpen size={18} />School</div>,
+      accessorKey: "school_id",
+      cell: ({ cell }) => (
+        <div className="flex items-center gap-2 min-w-40">{cell.row.original.school_name}</div>
+      ),
+      filterFn: (row, id, value) => value.includes(row.getValue(id)),
+      enableSorting: false
+    },
+    {
+      header: <div className="flex items-center gap-2"><CalendarDays size={18} />Year</div>,
+      accessorKey: "paper_year",
+      filterFn: (row, id, value) => value.includes(row.getValue(id)),
+    },
+    {
+      header: <div className="flex items-center gap-2"><Medal size={18} />Difficulty Level</div>,
+      accessorKey: "difficulty_level",
+      cell: ({ cell }) => {
+        const value = cell?.getValue();
+
+        let color = 'default';
+        if (value === 'hard') color = 'red';
+        else if (value === 'moderate') color = 'yellow';
+        else if (value === 'easy') color = 'green';
+
+        return (
+          <Chip className="gap-1" variant="light" color={color} radius="md" size="sm" border="none">
+            <span className="capitalize">{value}</span>
+          </Chip>
+        );
+      },
+      filterFn: (row, id, value) => value.includes(row.getValue(id)),
+      enableSorting: false
+    },
+    {
+      header: <div className="flex items-center gap-2"><Timer size={18} />Duration</div>,
+      accessorKey: "duration",
+      cell: ({ cell }) => (
+        <div className="flex items-center gap-2">{cell.getValue()} Min</div>
+      ),
+      filterFn: (row, id, value) => value.includes(row.getValue(id)),
+    },
+    {
+      header: <div className="flex items-center gap-2"><Star size={18} />Total Marks</div>,
+      accessorKey: "total_marks",
+      cell: ({ cell }) => (
+        <div className="flex items-center gap-2">{cell.getValue()} Marks</div>
+      ),
+      filterFn: (row, id, value) => value.includes(row.getValue(id)),
+    },
+    {
+      header: <div className="flex items-center gap-2"><Trophy size={18} />Plan</div>,
+      accessorKey: "is_premium",
+      cell: ({ cell }) => (
+        cell?.getValue() ? (
+          <Chip className='gap-1 p-2' variant='light' color='orange' radius='pill' border='none'><Lock size={18} /></Chip>
+        ) : (
+          <Chip className='gap-1 p-2' variant='light' color='blue' radius='pill' border='none'><LockOpen size={18} /></Chip>
+        )
+      ),
+      filterFn: (row, id, value) => value.includes(row.getValue(id)),
+    },
+    {
+      id: "actions",
+      header: <div className="flex items-center gap-2"><Sparkles size={18} />Actions</div>,
+      cell: ({ cell, row }) => (
+        <div className='flex '>
+          <DownloadButton size='icon' type='button' variant="ghost" className="rounded-full text-green-500 dark:text-green-700 hover:bg-green-500/20 dark:hover:bg-green-700/20 hover:text-green-600 dark:hover:text-green-600" fileUrl={cell.row.original.paper_image_path}>
+            <Download scale={18} />
+          </DownloadButton>
+          <Button size='icon' type='button' variant="ghost" className="rounded-full text-purple-500 dark:text-purple-700 hover:bg-purple-500/20 dark:hover:bg-purple-700/20 hover:text-purple-600 dark:hover:text-purple-600" onClick={() => router.push(`${pathname}/${cell.row.original.paper_id}`)}>
+            <NotebookPen scale={18} />
+          </Button>
+        </div>
+      ),
+      enableSorting: false
+    },
+  ], []);
+
+  const tableInstance = useReactTable({
+    columns,
+    data: activePapers || [],
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+    autoResetPageIndex: false,
+    autoResetExpanded: false,
+  });
+
+  if (!activePapers && !activePapersLoading) return <div className="flex items-center justify-center">
+    <h1 className="text-2xl font-semibold">
+      Papers Not Found
+    </h1>
+  </div>
+
+  return (
+    <main className="">
+      <div className="bg-blue-tertiary w-full">
+        <div className="min-h-96 w-full max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex-1 w-full h-full flex items-center justify-center">
+            <Image src={paperGroup?.paper_group_image_path ||`/assets/images/papers/paper-group.png`} alt="paper group image" width={400} height={400} className="object-contain h-full w-4/5" />
+          </div>
+          <div className="flex-1 flex gap-2 flex-col">
+            {paperGroupLoading ? <div className="flex justify-center items-center"><Loader className="animate-spin" /></div> :
+              <>
+                <h1 className="text-4xl font-bold text-center uppercase text-blue-secondary dark:text-white">{paperGroup?.paper_group_title}</h1>
+                <p className="text-lg text-center text-muted-foreground">{paperGroup?.paper_group_description}</p>
+              </>}
+          </div>
+        </div>
+      </div>
+      {(activePapersLoading || schoolsLoading) ? <div className="flex justify-center items-center"><CatLoader /></div> : <div className='space-y-4 w-full max-w-7xl mx-auto md:p-10 p-5'>
+        <div className="px-2">
+          <PaperTableToolbar table={tableInstance} columnsMapping={columnsMapping} originalData={activePapers} schoolOptions={schoolOptions} />
+        </div>
+        <div className="border rounded-xl">
+          <Table className='table relative w-full border-collapse rounded-xl overflow-hidden' parentClassName='max-h-[69dvh]'>
+            <TableHeader className='text-xs sticky z-10 top-0 uppercase'>
+              {tableInstance.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id} className='text-left bg-muted'>
+                  {headerGroup.headers.map((header) => (
+                    <TableHead
+                      key={header.id}
+                      style={{
+                        width: header.column.columnDef
+                          .enableResizing
+                          ? header.getSize()
+                          : "auto",
+                      }}
+                    >
+                      {header.isPlaceholder ? null : (
+                        <div
+                          {...{
+                            className: header.column.getCanSort() ? 'cursor-pointer select-none text-nowrap flex item-center gap-2 ' : '',
+                            onClick: header.column.getToggleSortingHandler(),
+                          }}
+                        >
+                          <div className=" flex items-center">{flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}</div>
+                          {header.column.getCanSort() ? (
+                            <div className="-space-y-2">
+                              <ChevronUp
+                                className={cn(
+                                  'size-4',
+                                  header.column.getIsSorted() === 'desc'
+                                    ? 'opacity-30'
+                                    : '',
+                                )}
+                                aria-hidden={true}
+                              />
+                              <ChevronDown
+                                className={cn(
+                                  'size-4',
+                                  header.column.getIsSorted() === 'asc'
+                                    ? 'opacity-30'
+                                    : '',
+                                )}
+                                aria-hidden={true}
+                              />
+                            </div>
+                          ) : null}
+
+                        </div>
+                      )}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {tableInstance.getRowModel().rows?.length > 0 ? (
+                tableInstance.getRowModel().rows.map((row) => (
+                  <TableRow key={row?.id} className={cn('')} data-state={row.getIsSelected() ? 'selected' : ''}>
+                    {row.getVisibleCells().map((cell, index) => {
+                      return (
+                        <TableCell key={cell.id} className={cn('relative py-2 [&:has([role=checkbox])]:pr-2')}>
+                          {index === 0 && row.getIsSelected() ? (
+                            <div className="absolute inset-y-0 left-0 w-0.5 bg-indigo-600 dark:bg-indigo-500" />
+                          ) : null}
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
+                          )}
+                        </TableCell>
+                      )
+                    })}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={tableInstance.getAllColumns().length}
+                    className="text-center py-4">
+                    No Data
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </div>}
+    </main>
+  );
+}

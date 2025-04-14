@@ -162,7 +162,7 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, ed
   const createQuestionMutation = useMutation({
     mutationFn: createQuestion,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.QUESTIONS });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.QUESTIONS(currentPaperId) });
       toastSuccess("Question created successfully");
       handleModalClose();
     },
@@ -174,7 +174,7 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, ed
   const updateQuestionMutation = useMutation({
     mutationFn: updateQuestion,
     onSuccess: () => {
-      // queryClient.invalidateQueries({ queryKey: QUERY_KEYS.QUESTIONS });
+      // queryClient.invalidateQueries({ queryKey: QUERY_KEYS.QUESTIONS(currentPaperId) });
       toastSuccess("Question updated successfully");
       handleModalClose();
     },

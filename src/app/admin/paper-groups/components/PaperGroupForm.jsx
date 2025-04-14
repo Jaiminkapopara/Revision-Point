@@ -17,12 +17,16 @@ import { toastError, toastSuccess } from '@/utils/toast.utils';
 import { createPaperGroup, getPaperGroupById, updatePaperGroup } from '@/services/paperGroups.services';
 import ReactSelect from '@/components/ui/react-select/react-select';
 import { getActivePaperCategories } from '@/services/paperCategories.services';
+import { FileInput, FileUploader, FileUploaderContent, FileUploaderItem } from '@/components/ui/file-upload';
+import { UploadCloud } from 'lucide-react';
+import Image from 'next/image';
 
 const defaultValues = {
     paper_group_title: '',
     paper_group_description: '',
     paper_category_id: '',
     status: 'active',
+    paper_group_image_path: '',
 }
 
 const schema = yup.object().shape({
@@ -30,6 +34,7 @@ const schema = yup.object().shape({
     paper_group_description: yup.string().notRequired(),
     paper_category_id: yup.string().required("Paper Category is required"),
     status: yup.string().notRequired(),
+    paper_group_image_path: yup.mixed().notRequired(),
 })
 
 const PaperGroupForm = ({ isOpen, onHide, isEdit, paperCategoriesLoading, selectedData, paperCategoriesOptions }) => {
@@ -161,6 +166,65 @@ const PaperGroupForm = ({ isOpen, onHide, isEdit, paperCategoriesLoading, select
                                                     isLoading={paperCategoriesLoading}
                                                 />
                                             </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                <FormField
+                                    control={form.control}
+                                    name="paper_group_image_path"
+                                    render={({ field }) => (
+                                        <FormItem className="col-span-1">
+                                            <FormLabel>Paper Group Image</FormLabel>
+                                            <FileUploader
+                                                value={field.value}
+                                                onValueChange={field.onChange}
+                                                reSelect={true}
+                                                dropzoneOptions={{
+                                                    accept: { "image/*": [] },
+                                                    maxFiles: 5,
+                                                    maxSize: 1024 * 1024 * 20, // 20MB
+                                                    multiple: false,
+                                                }}
+                                            >
+                                                <FormControl>
+                                                    <FileInput className="relative flex flex-col items-center justify-center w-full py-4 border-2  border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 ">
+                                                        <div className="text-center">
+                                                            <div className="p-2 rounded-md max-w-min mx-auto">
+                                                                <UploadCloud size={20} />
+                                                            </div>
+
+                                                            <p className="mt-2 text-sm text-gray-600 mb-0">
+                                                                <span className="font-semibold">Drag &apos;n&apos; drop file here</span>
+                                                            </p>
+                                                            <p className="text-xs text-gray-500 mb-0">
+                                                                Click to upload files &#40;files should be under 20 MB &#41;
+                                                            </p>
+                                                        </div>
+                                                    </FileInput>
+                                                </FormControl>
+                                                {field.value && field.value.length > 0 && (
+                                                    <FileUploaderContent className="w-fit flex items-center justify-center flex-row gap-2">
+                                                        {field.value.map((file, i) => (
+                                                            <FileUploaderItem
+                                                                key={i}
+                                                                index={i}
+                                                                aria-roledescription={`file ${i + 1} containing ${file.name}`}
+                                                                className="p-0 size-20 text-center"
+                                                            >
+                                                                <Image
+                                                                    src={URL.createObjectURL(file)}
+                                                                    alt={file.name}
+                                                                    className="object-cover rounded-md"
+                                                                    height={100}
+                                                                    width={100}
+                                                                />
+                                                            </FileUploaderItem>
+                                                        ))}
+                                                    </FileUploaderContent>
+                                                )}
+                                            </FileUploader>
                                             <FormMessage />
                                         </FormItem>
                                     )}

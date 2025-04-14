@@ -23,7 +23,7 @@ const QuestionList = ({ currentPaperId, setSelectedQuestion, setIsQuestionEdit, 
   const [selectedRawData, setSelectedRawData] = useState()
 
   const { data: questions, isLoading: questionsLoading, error: questionsError } = useQuery({
-    queryKey: QUERY_KEYS.QUESTIONS,
+    queryKey: QUERY_KEYS.QUESTIONS(currentPaperId),
     queryFn: () => getAllQuestionsWithDetailsByPaperId({ paperId: currentPaperId }),
     enabled: !!currentPaperId
   })
