@@ -4,10 +4,11 @@ import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { ClockIcon, StarIcon, FileTextIcon, CalendarDays, Medal, Timer, Star, Download } from "lucide-react";
 import { Chip } from "./ui/chip";
+import DownloadButton from "./common/DownloadButton";
 
 export default function PaperDetailsCard({ data }) {
     return (
-        <Card className="w-full max-w-3xl rounded-2xl shadow-md border p-4">
+        <Card className="w-full max-w-3xl rounded-2xl shadow-md border p-4 bg-muted/30">
             <CardHeader>
                 <div className="flex flex-col gap-2">
                     <h2 className="text-xl font-bold leading-tight text-blue-primary">{data?.paper_title}</h2>
@@ -57,9 +58,9 @@ export default function PaperDetailsCard({ data }) {
             <Separator className="" />
 
             <CardFooter className="flex justify-end">
-                <Button size="sm" variant="outline">
-                    <Download size={16}/> Download Paper
-                </Button>
+                <DownloadButton size="sm" variant="outline" fileUrl={data?.paper_image_path}>
+                    <Download size={16} /> Download Paper
+                </DownloadButton>
             </CardFooter>
         </Card>
     );

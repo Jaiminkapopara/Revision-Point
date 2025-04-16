@@ -13,8 +13,10 @@ import QuestionCard from "@/components/QuestionCard"
 import { getAllQuestionTopics } from "@/services/questionTopics.services"
 import { getAcademicPaperById } from "@/services/academicPapers.services"
 import PaperDetailsCard from "@/components/PaperDetailsCard"
-import { Loader } from "lucide-react"
+import { Loader, Presentation } from "lucide-react"
 import Whiteboard from "@/components/whiteboard/Whiteboard"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Button } from "@/components/ui/button"
 
 export default function Page() {
 
@@ -69,12 +71,22 @@ export default function Page() {
           {questions?.map(question => <QuestionCard key={question.questionId} data={question} topicOptions={topicOptions} isFreePaper />)}
         </div>}
       <div className='lg:sticky lg:top-6 flex-1 w-full flex justify-center '>
-        {paperLoading ? <Loader className="animate-spin" /> : <PaperDetailsCard data={paper} />}
-        <div className="w-full max-w-7xl">
-          <h1 className="text-3xl font-bold mb-6 text-gray-800 dark:text-white">Modern Whiteboard</h1>
-          <Whiteboard />
-        </div>
+        {paperLoading ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <PaperDetailsCard data={paper} />}
       </div>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            // size="icon"
+            className="fixed bottom-6 right-6 z-50 shadow-lg rounded-full size-16"
+          >
+            <Presentation className="size-8"/>
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-full max-w-7xl">
+          <Whiteboard />
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }
