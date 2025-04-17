@@ -191,7 +191,7 @@ export default function Page() {
   return (
     <main className="">
       <div className="bg-blue-tertiary w-full">
-        <div className="min-h-96 w-full max-w-7xl mx-auto flex items-center justify-between">
+        <div className="min-h-96 w-full max-w-7xl mx-auto flex md:flex-row flex-col items-center justify-between p-4">
           <div className="flex-1 w-full h-full flex items-center justify-center">
             <Image src={paperGroup?.paper_group_image_path ||`/assets/images/papers/paper-group.png`} alt="paper group image" width={400} height={400} className="object-contain h-full w-4/5" />
           </div>
@@ -204,12 +204,12 @@ export default function Page() {
           </div>
         </div>
       </div>
-      {(activePapersLoading || schoolsLoading) ? <div className="flex justify-center items-center"><CatLoader /></div> : <div className='space-y-4 w-full max-w-7xl mx-auto md:p-10 p-5'>
-        <div className="px-2">
+      {(activePapersLoading || schoolsLoading) ? <div className="flex justify-center items-center"><CatLoader /></div> : <div className='space-y-4 w-full max-w-[96dvw] md:max-w-[98dvw] xl:max-w-7xl mx-auto md:p-10 p-5 overflow-x-auto '>
+        <div className="px-2 overflow-x-auto">
           <PaperTableToolbar table={tableInstance} columnsMapping={columnsMapping} originalData={activePapers} schoolOptions={schoolOptions} />
         </div>
-        <div className="border rounded-xl">
-          <Table className='table relative w-full border-collapse rounded-xl overflow-hidden' parentClassName='max-h-[69dvh]'>
+        <div className="border rounded-xl shadow overflow-hidden">
+          <Table className='table relative w-full border-collapse rounded-xl' parentClassName='max-h-[69dvh]'>
             <TableHeader className='text-xs sticky z-10 top-0 uppercase'>
               {tableInstance.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className='text-left bg-muted'>

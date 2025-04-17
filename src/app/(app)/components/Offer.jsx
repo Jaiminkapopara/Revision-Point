@@ -16,7 +16,7 @@ const Offer = () => {
           <h1 className="text-5xl font-extrabold text-center text-blue-primary">
             Exam Papers
           </h1>
-          <p className="text-muted-foreground mb-8 w-96">
+          <p className="text-muted-foreground mb-8 md:w-96 w-full">
             Get the best exam papers for your exams with the best prices and the
             best quality.
           </p>

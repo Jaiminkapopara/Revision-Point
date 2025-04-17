@@ -172,7 +172,7 @@ export default function Home() {
               <div className="flex items-center gap-4">
                 <Input
                   variant="none"
-                  className="max-w-96 md:w-96 rounded-full border-none bg-blue-500 text-white placeholder:text-white"
+                  className="max-w-96 xl:w-96 rounded-full border-none bg-blue-500 text-white placeholder:text-white"
                   placeholder="Your Email here..."
                 />
                 <Button
