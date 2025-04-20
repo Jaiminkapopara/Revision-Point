@@ -3,7 +3,7 @@
 import { getActivePaperCategories } from '@/services/paperCategories.services'
 import Link from 'next/link'
 import React, { useEffect, useMemo } from 'react'
-import { QUERY_KEYS as PAPER_CATEGORIES_QUERY_KEYS } from '@/app/admin/standards/utils/constants'
+import { QUERY_KEYS as PAPER_CATEGORIES_QUERY_KEYS } from '@/app/admin/paper-categories/utils/constants'
 import { QUERY_KEYS as PAPER_GROUPS_QUERY_KEYS } from '@/app/admin/paper-groups/utils/constants'
 import { toastError } from '@/utils/toast.utils'
 import { useQuery } from '@tanstack/react-query'

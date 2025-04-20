@@ -5,7 +5,7 @@ import { getActivePaperGroups } from "@/services/paperGroups.services"
 import { toastError } from "@/utils/toast.utils"
 import { useQuery } from "@tanstack/react-query"
 import { use, useEffect, useMemo, useState } from "react"
-import { QUERY_KEYS as PAPER_CATEGORIES_QUERY_KEYS } from '@/app/admin/standards/utils/constants'
+import { QUERY_KEYS as PAPER_CATEGORIES_QUERY_KEYS } from '@/app/admin/paper-categories/utils/constants'
 import { QUERY_KEYS as PAPER_GROUPS_QUERY_KEYS } from '@/app/admin/paper-groups/utils/constants'
 import PaperCard from "@/components/PaperCard"
 import Link from "next/link"

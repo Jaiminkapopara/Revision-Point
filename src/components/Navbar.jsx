@@ -15,7 +15,7 @@ const Navbar = () => {
           <Link href="/" className="hover:text-blue-primary">Tutions</Link>
           <Link href="/" className="hover:text-blue-primary">Assessments</Link>
           <Link href="/" className="hover:text-blue-primary">Schools</Link>
-          <Link href="/games" className="hover:text-blue-primary">Games</Link>
+          {/* <Link href="/games" className="hover:text-blue-primary">Games</Link> */}
           <Link href="/admin" className="hover:text-blue-primary">Admin</Link>
         </div>
         <ThemeButton />

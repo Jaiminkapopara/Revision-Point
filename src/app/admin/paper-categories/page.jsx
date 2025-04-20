@@ -27,7 +27,7 @@ const page = () => {
     }
 
     return (
-        <TabsContent value="standards" className="w-full">
+        <TabsContent value="paper-categories" className="w-full">
             <PaperCategoryForm isEdit={isPaperCategoryEdit} isOpen={showPaperCategoryForm} onHide={handleClosePaperCategoryForm} selectedData={selectedPaperCategory} />
             <div className='space-y-1'>
                 <div className='flex justify-end gap-2'>

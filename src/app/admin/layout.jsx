@@ -29,7 +29,7 @@ const layout = ({ children }) => {
                             <TabsTrigger variant="primary" value="education-boards" className="cursor-pointer">Education Boards</TabsTrigger>
                             <TabsTrigger variant="primary" value="subjects" className="cursor-pointer">Subjects</TabsTrigger>
                             <TabsTrigger variant="primary" value="topics" className="cursor-pointer">Topics</TabsTrigger>
-                            <TabsTrigger variant="primary" value="standards" className="cursor-pointer">Paper Categories</TabsTrigger>
+                            <TabsTrigger variant="primary" value="paper-categories" className="cursor-pointer">Paper Categories</TabsTrigger>
                             <TabsTrigger variant="primary" value="paper-groups" className="cursor-pointer">Paper Groups</TabsTrigger>
                             <TabsTrigger variant="primary" value="academic-papers" className="cursor-pointer">Papers</TabsTrigger>
                         </TabsList>

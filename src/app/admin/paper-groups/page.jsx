@@ -10,7 +10,7 @@ import PaperGroupForm from './components/PaperGroupForm'
 import { getActivePaperCategories } from '@/services/paperCategories.services'
 import { useQuery } from '@tanstack/react-query'
 import { toastError } from '@/utils/toast.utils'
-import { QUERY_KEYS as PAPER_CATEGORIES_QUERY_KEYS } from '../standards/utils/constants'
+import { QUERY_KEYS as PAPER_CATEGORIES_QUERY_KEYS } from '../paper-categories/utils/constants'
 
 const page = () => {
 
