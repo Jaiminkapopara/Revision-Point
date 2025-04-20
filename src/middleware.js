@@ -5,6 +5,10 @@ export function middleware(request) {
     const pathname = request.nextUrl.pathname;
     const uerData = { user_type: "admin"}
 
+    console.log("token", token)
+    console.log("pathname", pathname)
+    console.log("uerData", uerData)
+
     // ✅ Protect Admin Routes
     if (pathname.startsWith("/admin")) {
         if (!token) {
