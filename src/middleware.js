@@ -5,6 +5,7 @@ export function middleware(request) {
     const pathname = request.nextUrl.pathname;
     const uerData = { user_type: "admin"}
 
+    console.log("request", request)
     console.log("token", token)
     console.log("pathname", pathname)
     console.log("uerData", uerData)
