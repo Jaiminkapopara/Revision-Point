@@ -1,9 +1,26 @@
 import { NextResponse } from "next/server";
 
 export function middleware(request) {
-    const token = request.cookies.get("token")?.value;
+    let token = request.cookies.get("token")?.value;
     const pathname = request.nextUrl.pathname;
-    const uerData = { user_type: "admin"}
+    const uerData = { user_type: "admin" }
+
+    const env = process.env.NODE_ENV;
+    // fallback to _vercel_jwt if hosted on Vercel and token is missing
+    const host = request.headers.get("host") || "";
+    const isVercelHost = host.includes(".vercel.app");
+    const cookieHeader = request.headers.get("cookie") || "";
+    const vercelJwtMatch = cookieHeader.match(/_vercel_jwt=([^;]+)/);
+    const vercelJwt = vercelJwtMatch ? vercelJwtMatch[1] : null;
+
+    console.log("isVercelHost", isVercelHost)
+    console.log("cookieHeader", cookieHeader)
+    console.log("vercelJwtMatch", vercelJwtMatch)
+    console.log("vercelJwt", vercelJwt)
+
+    if (env === "production" && isVercelHost && !token && vercelJwt) {
+        token = vercelJwt;
+    }
 
     console.log("request", request)
     console.log("token", token)
@@ -14,7 +31,7 @@ export function middleware(request) {
     if (pathname.startsWith("/admin")) {
         if (!token) {
             return NextResponse.redirect(new URL("/sign-in", request.url));
-        }else if(uerData.user_type !== "admin"){
+        } else if (uerData.user_type !== "admin") {
             return NextResponse.redirect(new URL("/", request.url));
         }
     }
