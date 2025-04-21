@@ -34,7 +34,8 @@ const layout = ({ children }) => {
                             <TabsTrigger variant="primary" value="academic-papers" className="cursor-pointer">Papers</TabsTrigger>
                         </TabsList>
                         {children}
-                    </Tabs></div>
+                    </Tabs>
+                </div>
             </Suspense>
         </>
     );
