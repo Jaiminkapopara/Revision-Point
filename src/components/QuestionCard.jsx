@@ -88,7 +88,7 @@ const QuestionCard = ({
     onBack,
     topicOptions,
 }) => {
-    
+
     const [activeTab, setActiveTab] = useState("question");
     const [timerRunning, setTimerRunning] = useState(false);
     const [timeRemaining, setTimeRemaining] = useState(data?.timeLimit);
@@ -446,7 +446,7 @@ const QuestionCard = ({
                                                 bookmarked && "text-primary fill-primary"
                                             )}
                                             onClick={handleBookmark}
-                                            // disabled={isPreview}
+                                        // disabled={isPreview}
                                         >
                                             <BookmarkIcon
                                                 className={cn("h-4 w-4", bookmarked && "fill-current")}

@@ -89,7 +89,7 @@ const PaperTableToolbar = ({ table, columnsMapping, originalData, schoolOptions 
                 {table.getColumn("total_marks") && (
                     <DataTableFacetedFilter
                         column={table.getColumn("total_marks")}
-                        title="Difficulty Level"
+                        title="Marks"
                         options={marksOptions}
                     />
                 )}

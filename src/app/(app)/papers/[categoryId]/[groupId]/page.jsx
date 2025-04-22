@@ -1,8 +1,8 @@
 "use client"
 
 import { getActivePaperCategories } from "@/services/paperCategories.services"
-import { toastError } from "@/utils/toast.utils"
-import { useQuery } from "@tanstack/react-query"
+import { toastError, toastSuccess } from "@/utils/toast.utils"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useEffect, useMemo } from "react"
 import { QUERY_KEYS as PAPERS_QUERY_KEYS } from '@/app/admin/academic-papers/utils/constants'
 import { QUERY_KEYS as PAPER_GROUPS_QUERY_KEYS } from '@/app/admin/paper-groups/utils/constants'
@@ -12,7 +12,7 @@ import { getActiveAcademicPapers, getActiveAcademicPapersByGroupId } from "@/ser
 import { Button } from "@/components/ui/button"
 import { flexRender, getCoreRowModel, getFacetedRowModel, getFacetedUniqueValues, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { BookOpen, CalendarDays, ChevronDown, ChevronUp, Download, Loader, Lock, LockOpen, Medal, NotebookPen, Sparkles, Star, Timer, Trophy } from "lucide-react"
+import { BookmarkIcon, BookOpen, CalendarDays, ChevronDown, ChevronUp, Download, Loader, Lock, LockOpen, Medal, NotebookPen, Sparkles, Star, Timer, Trophy } from "lucide-react"
 import CatLoader from "@/components/loaders/CatLoader"
 import { cn } from "@/lib/utils"
 import Image from "next/image"
@@ -21,6 +21,7 @@ import { Chip } from "@/components/ui/chip"
 import PaperTableToolbar from "./components/PaperTableToolbar"
 import { getActiveSchools } from "@/services/schools.services"
 import DownloadButton from "@/components/common/DownloadButton"
+import { createBookmarkPaper, deleteBookmarkPaper } from "@/services/bookmarkPapers.services"
 
 const columnsMapping = {
   paper_title: "Paper Title",
@@ -35,6 +36,7 @@ const columnsMapping = {
 
 export default function Page() {
 
+  const queryclient = useQueryClient();
   const pathname = usePathname();
   const router = useRouter();
   const { groupId } = useParams()
@@ -70,6 +72,36 @@ export default function Page() {
       toastError("Error while fetching schools", schoolsError)
     }
   }, [activePapersError, paperGroupError, schoolsError])
+
+  const addBookmarkPaper = useMutation({
+    mutationFn: createBookmarkPaper,
+    onSuccess: () => {
+      queryclient.invalidateQueries({ queryKey: PAPERS_QUERY_KEYS.ACTIVE_PAPERS_BY_GROUP_ID(groupId) });
+      toastSuccess("Paper bookmarked successfully");
+    },
+    onError: (error) => {
+      toastError("Error bookmarking paper", error);
+    }
+  })
+
+  const removeBookmarkPaper = useMutation({
+    mutationFn: deleteBookmarkPaper,
+    onSuccess: () => {
+      queryclient.invalidateQueries({ queryKey: PAPERS_QUERY_KEYS.ACTIVE_PAPERS_BY_GROUP_ID(groupId) });
+      toastSuccess("Paper bookmarked successfully removed");
+    },
+    onError: (error) => {
+      toastError(`Error removing bookmarked question`, error);
+    }
+  })
+
+  const handleBookmark = (bookmarked, data) => {
+    if (bookmarked) {
+      removeBookmarkPaper.mutate({ bookmarkPaperId: data?.bookmark_id });
+    } else {
+      addBookmarkPaper.mutate({ body: { paper_id: data.paper_id } });
+    }
+  }
 
   const schoolOptions = useMemo(() => {
     if (schools) {
@@ -157,9 +189,12 @@ export default function Page() {
       header: <div className="flex items-center gap-2"><Sparkles size={18} />Actions</div>,
       cell: ({ cell, row }) => (
         <div className='flex '>
-          <DownloadButton size='icon' type='button' variant="ghost" className="rounded-full text-green-500 dark:text-green-700 hover:bg-green-500/20 dark:hover:bg-green-700/20 hover:text-green-600 dark:hover:text-green-600" fileUrl={cell.row.original.paper_image_path}>
+          {cell.row.original.paper_image_path && <DownloadButton size='icon' type='button' variant="ghost" className="rounded-full text-green-500 dark:text-green-700 hover:bg-green-500/20 dark:hover:bg-green-700/20 hover:text-green-600 dark:hover:text-green-600" fileUrl={cell.row.original.paper_image_path}>
             <Download scale={18} />
-          </DownloadButton>
+          </DownloadButton>}
+          <Button size='icon' type='button' variant="ghost" className="rounded-full text-blue-500 dark:text-blue-700 hover:bg-blue-500/20 dark:hover:bg-blue-700/20 hover:text-blue-600 dark:hover:text-blue-600" onClick={() => handleBookmark(cell.row.original.is_bookmarked, cell.row.original)}>
+            <BookmarkIcon scale={18} className={cn("h-4 w-4", cell.row.original.is_bookmarked && "fill-current")} />
+          </Button>
           <Button size='icon' type='button' variant="ghost" className="rounded-full text-purple-500 dark:text-purple-700 hover:bg-purple-500/20 dark:hover:bg-purple-700/20 hover:text-purple-600 dark:hover:text-purple-600" onClick={() => router.push(`${pathname}/${cell.row.original.paper_id}`)}>
             <NotebookPen scale={18} />
           </Button>
@@ -193,7 +228,7 @@ export default function Page() {
       <div className="bg-blue-tertiary w-full">
         <div className="min-h-96 w-full max-w-7xl mx-auto flex md:flex-row flex-col items-center justify-between p-4">
           <div className="flex-1 w-full h-full flex items-center justify-center">
-            <Image src={paperGroup?.paper_group_image_path ||`/assets/images/papers/paper-group.png`} alt="paper group image" width={400} height={400} className="object-contain h-full w-4/5" />
+            <Image src={paperGroup?.paper_group_image_path || `/assets/images/papers/paper-group.png`} alt="paper group image" width={400} height={400} className="object-contain h-full w-4/5" />
           </div>
           <div className="flex-1 flex gap-2 flex-col">
             {paperGroupLoading ? <div className="flex justify-center items-center"><Loader className="animate-spin" /></div> :

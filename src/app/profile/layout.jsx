@@ -33,7 +33,7 @@ const layout = ({ children }) => {
                                     <Avatar className="size-20">
                                         <AvatarImage src="https://github.com/shadcn.png" />
                                         <AvatarFallback>CN</AvatarFallback>
-                                    </Avatar>
+                                    </Avatar>   
                                     <div className="flex flex-col gap-1">
                                         <h1 className="text-2xl font-bold">Jaimin Kapopara</h1>
                                         <p className="text-muted-foreground text-md">jaiminkapopara170@gmail.com</p>
