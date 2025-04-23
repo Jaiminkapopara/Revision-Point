@@ -677,7 +677,7 @@ const QuestionCard = ({
 
             <CardFooter className="flex flex-col justify-between items-start gap-2">
                 {/* Topics */}
-                {data?.topics.length > 0 && (
+                {data?.topics?.length > 0 && (
                     <div className="flex flex-row items-start gap-2">
                         <span className="font-medium text-nowrap">Topics :</span>
                         <div className="flex flex-wrap items-center gap-2">
