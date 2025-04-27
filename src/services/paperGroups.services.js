@@ -61,3 +61,12 @@ export const deletePaperGroup = async (data) => {
         throw handleApiError(error);
     }
 }
+
+export const purchasePaperGroupByCoin = async (data) => {
+    try {
+        const response = await api.post(`/paper-groups/purchase/coin`, data.body)
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}

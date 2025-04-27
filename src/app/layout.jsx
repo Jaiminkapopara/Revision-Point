@@ -9,6 +9,7 @@ import SubNavbar from "@/components/SubNavbar";
 import Footer from "@/components/Footer";
 import QueryClientProvider from "@/contexts/QueryClientProvider";
 import { Toaster } from "@/components/ui/sonner";
+import UserProvider from "@/contexts/UserProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,25 +33,27 @@ export default function RootLayout({ children }) {
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <QueryClientProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
-            <div className="grid grid-rows-[auto_1fr_auto] min-h-screen relative">
-              <ThemeButton className="absolute bottom-4 right-4" />
-              <div className="row-span-1">
-                <TopBanner />
-                <Navbar />
-                <SubNavbar />
+          <UserProvider>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              enableSystem
+              disableTransitionOnChange
+            >
+              <div className="grid grid-rows-[auto_1fr_auto] min-h-screen relative">
+                <ThemeButton className="absolute bottom-4 right-4" />
+                <div className="row-span-1">
+                  <TopBanner />
+                  <Navbar />
+                  <SubNavbar />
+                </div>
+                <Suspense fallback={<>Loading...</>}>{children}</Suspense>
+                <div className="row-span-1">
+                  <Footer />
+                </div>
               </div>
-              <Suspense fallback={<>Loading...</>}>{children}</Suspense>
-              <div className="row-span-1">
-                <Footer />
-              </div>
-            </div>
-          </ThemeProvider>
+            </ThemeProvider>
+          </UserProvider>
         </QueryClientProvider>
         <Toaster richColors />
       </body>

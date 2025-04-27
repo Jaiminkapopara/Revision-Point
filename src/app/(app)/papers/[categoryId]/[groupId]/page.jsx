@@ -22,6 +22,7 @@ import PaperTableToolbar from "./components/PaperTableToolbar"
 import { getActiveSchools } from "@/services/schools.services"
 import DownloadButton from "@/components/common/DownloadButton"
 import { createBookmarkPaper, deleteBookmarkPaper } from "@/services/bookmarkPapers.services"
+import { DataTablePagination } from "@/components/ui/table-pagination"
 
 const columnsMapping = {
   paper_title: "Paper Title",
@@ -217,11 +218,11 @@ export default function Page() {
     autoResetExpanded: false,
   });
 
-  if (!activePapers && !activePapersLoading) return <div className="flex items-center justify-center">
-    <h1 className="text-2xl font-semibold">
-      Papers Not Found
-    </h1>
-  </div>
+  // if (!activePapers && !activePapersLoading) return <div className="flex items-center justify-center">
+  //   <h1 className="text-2xl font-semibold">
+  //     Papers Not Found
+  //   </h1>
+  // </div>
 
   return (
     <main className="">
@@ -329,6 +330,9 @@ export default function Page() {
               )}
             </TableBody>
           </Table>
+          <div className="py-2 border-t">
+            <DataTablePagination table={tableInstance} count={10} />
+          </div>
         </div>
       </div>}
     </main>

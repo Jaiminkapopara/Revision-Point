@@ -1,9 +1,9 @@
 "use client"
 
 import { getActivePaperCategories } from "@/services/paperCategories.services"
-import { getActivePaperGroups } from "@/services/paperGroups.services"
-import { toastError } from "@/utils/toast.utils"
-import { useQuery } from "@tanstack/react-query"
+import { getActivePaperGroups, purchasePaperGroupByCoin } from "@/services/paperGroups.services"
+import { toastError, toastSuccess } from "@/utils/toast.utils"
+import { useMutation, useQuery } from "@tanstack/react-query"
 import { use, useEffect, useMemo, useState } from "react"
 import { QUERY_KEYS as PAPER_CATEGORIES_QUERY_KEYS } from '@/app/admin/paper-categories/utils/constants'
 import { QUERY_KEYS as PAPER_GROUPS_QUERY_KEYS } from '@/app/admin/paper-groups/utils/constants'
@@ -11,11 +11,15 @@ import PaperCard from "@/components/PaperCard"
 import Link from "next/link"
 import { ChevronsRight } from "lucide-react"
 import { useParams } from "next/navigation"
+import { PurchaseModal } from "@/components/PurchaseModal"
+import { convertPriceToCoins } from "@/utils/price-to-coin-converter"
 
 export default function Page() {
 
   const { categoryId } = useParams()
   const [currentCategory, setCurrentCategory] = useState(null)
+  const [purchaseModalOpen, setPurchaseModalOpen] = useState(false)
+  const [selectedPaperGroup, setSelectedPaperGroup] = useState(null)
 
   const { data: activePaperCategories, isLoading: activePaperCategoriesLoading, error: activePaperCategoriesError } = useQuery({
     queryKey: PAPER_CATEGORIES_QUERY_KEYS.ACTIVE_PAPER_CATEGORIES,
@@ -44,6 +48,33 @@ export default function Page() {
     }
   }, [activePaperCategories, categoryId])
 
+  const purchasePaperGroupByCoinMutation = useMutation({
+    mutationFn: purchasePaperGroupByCoin,
+    onSuccess: () => {
+      toastSuccess("paper group purchased successfully")
+    },
+    onError: (error) => {
+      toastError(`Error while purchasing paper group by coins`, purchasePaperGroupByCoin)
+    }
+  })
+
+  const handleBuyClick = (data) => {
+    console.log("data", data)
+    setSelectedPaperGroup({...data, coin_cost: data.price ? convertPriceToCoins(data.price) : 0})
+    console.log("data.price ? convertPriceToCoins(data.price) : 0", data.price ? convertPriceToCoins(data.price) : 0)
+    setPurchaseModalOpen(true)
+  }
+
+  const handleBuyWithCoins = (data) => {
+    console.log("data", data)
+    purchasePaperGroupByCoinMutation.mutate({ body: { paper_group_id: data.paper_group_id}})
+    // setPurchaseModalOpen(true)
+  }
+
+  const handleBuyWithPayment = () => {
+    // setPurchaseModalOpen(true)
+  }
+
   if (!currentCategory) return <div className="flex items-center justify-center">
     <h1 className="text-2xl font-semibold">
       Papers Not Found
@@ -52,6 +83,14 @@ export default function Page() {
 
   return (
     <main className="">
+      <PurchaseModal
+        isOpen={purchaseModalOpen}
+        onClose={() => setPurchaseModalOpen(false)}
+        paperGroup={selectedPaperGroup}
+        userCoins={500}
+        onBuyWithCoins={handleBuyWithCoins}
+        onBuyWithPayment={handleBuyWithPayment}
+      />
       <div className="flex flex-col items-center justify-center w-full max-w-7xl mx-auto md:p-10 p-5">
         <div className="flex flex-col justify-center gap-4 w-full">
           <div className="flex items-center justify-between gap-4 w-full">
@@ -69,9 +108,12 @@ export default function Page() {
                 ratingCount="1.2k Ratings"
                 benefits={["Best for people who want", "Best for people who want", "Best for people who want"]}
                 originalPrice="500"
-                currentPrice=""
+                currentPrice={item.price}
                 soldCount="15k"
-                isBestSeller={true} />
+                isBestSeller={true}
+                allData={item}
+                onBuyClick={handleBuyClick}
+              />
             ))}
           </div>
         </div>

@@ -24,6 +24,7 @@ import Image from 'next/image';
 const defaultValues = {
     paper_group_title: '',
     paper_group_description: '',
+    price: 0,
     paper_category_id: '',
     status: 'active',
     paper_group_image_path: '',
@@ -32,6 +33,7 @@ const defaultValues = {
 const schema = yup.object().shape({
     paper_group_title: yup.string().required("Paper Group is required"),
     paper_group_description: yup.string().notRequired(),
+    price: yup.number().min(0, "Price must be greater than 0").notRequired("Price is required"),
     paper_category_id: yup.string().required("Paper Category is required"),
     status: yup.string().notRequired(),
     paper_group_image_path: yup.mixed().notRequired(),
@@ -165,6 +167,20 @@ const PaperGroupForm = ({ isOpen, onHide, isEdit, paperCategoriesLoading, select
                                                     onChange={(e) => field.onChange(e.value)}
                                                     isLoading={paperCategoriesLoading}
                                                 />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                <FormField
+                                    control={form.control}
+                                    name="price"
+                                    render={({ field }) => (
+                                        <FormItem className="col-span-1">
+                                            <FormLabel required>Paper Group Price</FormLabel>
+                                            <FormControl>
+                                                <Input type="number" variant='ringShadow' {...field} />
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>

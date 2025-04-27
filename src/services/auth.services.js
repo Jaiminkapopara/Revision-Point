@@ -17,3 +17,12 @@ export const userSignIn = async (data) => {
         throw handleApiError(error);
     }
 }
+
+export const userSignOut = async () => {
+    try {
+        const response = await authApi.post('/auth/sign-out');
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}

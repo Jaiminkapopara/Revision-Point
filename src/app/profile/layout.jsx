@@ -3,6 +3,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useUser } from "@/contexts/UserProvider";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
@@ -10,6 +11,8 @@ const layout = ({ children }) => {
 
     const pathname = usePathname();
     const router = useRouter();
+    const { user } = useUser()
+
     const [activeTab, setActiveTab] = useState("dashboard")
 
     useEffect(() => {
@@ -33,10 +36,10 @@ const layout = ({ children }) => {
                                     <Avatar className="size-20">
                                         <AvatarImage src="https://github.com/shadcn.png" />
                                         <AvatarFallback>CN</AvatarFallback>
-                                    </Avatar>   
+                                    </Avatar>
                                     <div className="flex flex-col gap-1">
-                                        <h1 className="text-2xl font-bold">Jaimin Kapopara</h1>
-                                        <p className="text-muted-foreground text-md">jaiminkapopara170@gmail.com</p>
+                                        <h1 className="text-2xl font-bold">{user?.first_name + " " + user?.last_name} ({user?.user_name})</h1>
+                                        <p className="text-muted-foreground text-md">{user?.email}</p>
                                     </div>
                                 </div>
                                 <TabsList className="w-full grid grid-cols-6 rounded-2xl">

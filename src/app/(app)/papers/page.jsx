@@ -63,9 +63,11 @@ export default function Page() {
                   ratingCount="1.2k Ratings"
                   benefits={["Best for people who want", "Best for people who want", "Best for people who want"]}
                   originalPrice="500"
-                  currentPrice=""
+                  currentPrice={item.price}
                   soldCount="15k"
-                  isBestSeller={true} />
+                  isBestSeller={true}
+                  allData={item}
+                />
               ))}
             </div>
           </div>))}

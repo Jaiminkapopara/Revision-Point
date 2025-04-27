@@ -73,7 +73,7 @@ export function DataTablePagination({ table, count, customPerPageOptions }) {
     const perPageOptions = customPerPageOptions || pageOptions;
 
     return (
-        <div className="flex flex-col sm:flex-row items-center justify-between px-2 pb-4 space-y-2 sm:space-y-0">
+        <div className="flex flex-col sm:flex-row items-center justify-between px-2 space-y-2 sm:space-y-0">
             <div className="text-xs sm:text-sm text-muted-foreground order-2 sm:order-1">
                 showing {
                     table?.getState().pagination.pageIndex * table?.getState().pagination.pageSize + 1

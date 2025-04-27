@@ -5,18 +5,44 @@ import React from 'react'
 import CategorySelector from './components/CategorySelector';
 import GameScreen from './components/GameScreen';
 import ResultsScreen from './components/ResultsScreen';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { updateCoinsHistory } from '@/services/coins.services';
+import { toastError, toastSuccess } from '@/utils/toast.utils';
+import { QUERY_KEYS } from '@/utils/constants/query-keys';
 
 const Games = () => {
 
-  const { 
-    state, 
-    selectCategory, 
-    selectAnswer, 
-    claimCoins, 
-    resetGame, 
+  const queryclient = useQueryClient();
+
+  const {
+    state,
+    setState,
+    selectCategory,
+    selectAnswer,
+    claimCoins,
+    resetGame,
     goToCategories,
     calculateCoins
   } = useGameState();
+
+  const updateCoinHistoryMutation = useMutation({
+    mutationFn: updateCoinsHistory,
+    onSuccess: () => {
+      toastSuccess("Coins updated successfully");
+      queryclient.invalidateQueries({ queryKey: QUERY_KEYS.COIN_DETAILS });
+      setState((prev) => ({
+        ...prev,
+        screen: "category",
+      }))
+    },
+    onError: (error) => {
+      toastError("Error updating coins history", error);
+    }
+  })
+
+  const handleCoinClaim = () => {
+    updateCoinHistoryMutation.mutate({ body: { coins: calculateCoins(), transaction_type: 'earn', source: 'game', paper_group_id: null } });
+  }
 
   return (
     <div className=" min-h-screen w-full">
@@ -26,13 +52,13 @@ const Games = () => {
           <h1 className="text-4xl md:text-6xl font-extrabold gradient-text mb-8 text-center tracking-wide">
             Math Sprint
           </h1>
-          
+
           {/* Game Screens */}
           <div className="w-full">
             {state.screen === 'category' && (
               <CategorySelector onSelectCategory={selectCategory} />
             )}
-            
+
             {state.screen === 'game' && state.questions.length > 0 && (
               <GameScreen
                 question={state.questions[state.currentQuestion]}
@@ -42,16 +68,17 @@ const Games = () => {
                 onSelectAnswer={selectAnswer}
               />
             )}
-            
+
             {state.screen === 'results' && (
-              <ResultsScreen 
+              <ResultsScreen
                 correctAnswers={state.correctAnswers}
                 totalQuestions={state.totalQuestions}
                 coinsEarned={calculateCoins()}
-                onClaimCoins={claimCoins}
+                onClaimCoins={handleCoinClaim}
                 onRetry={resetGame}
                 onBackToCategories={goToCategories}
                 coinsClaimed={state.coinsClaimed}
+                isSubmitting={updateCoinHistoryMutation.isLoading}
               />
             )}
           </div>

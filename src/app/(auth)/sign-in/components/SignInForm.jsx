@@ -13,6 +13,7 @@ import { userSignIn } from "@/services/auth.services";
 import { useMutation } from "@tanstack/react-query";
 import { toastError, toastSuccess } from "@/utils/toast.utils";
 import { redirect, useRouter } from "next/navigation";
+import { useUser } from "@/contexts/UserProvider";
 
 const formSchema = z.object({
     email: z.string().email("Invalid email"),
@@ -36,6 +37,7 @@ const defaultValues = {
 const SignInForm = () => {
 
     const router = useRouter()
+  const { setUser } = useUser()
 
     const form = useForm({
         resolver: zodResolver(formSchema),
@@ -44,9 +46,11 @@ const SignInForm = () => {
 
     const signInMutation = useMutation({
         mutationFn: userSignIn,
-        onSuccess: () => {
+        onSuccess: (data) => {
+            console.log("data", data)
             toastSuccess("SignIn successful.");
             form.reset(defaultValues);
+            setUser(data.data.result)
             router.replace("/")
         },
         onError: (error) => {

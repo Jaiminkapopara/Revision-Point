@@ -203,6 +203,7 @@ const useGameState = () => {
 
     return {
         state,
+        setState,
         selectCategory,
         selectAnswer,
         claimCoins,

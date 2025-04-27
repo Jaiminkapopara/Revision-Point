@@ -23,6 +23,9 @@ const PaperCard = ({
     soldCount,
     isBestSeller = false,
     className,
+    allData,
+    onBuyClick= () => {},
+    onAddToCartClick = () => {}
 }) => {
 
     const colorVariants = {
@@ -149,7 +152,7 @@ const PaperCard = ({
             </div>
 
             <div className="flex flex-row gap-4 w-full">
-                {currentPrice && <Button className={cn("rounded-full py-6 flex-1", colors.button)}>
+                {currentPrice && <Button className={cn("rounded-full py-6 flex-1", colors.button)} onClick={() => onBuyClick(allData)}>
                     Buy Now
                 </Button>}
 
