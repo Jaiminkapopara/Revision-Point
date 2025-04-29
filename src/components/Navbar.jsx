@@ -35,6 +35,7 @@ const Navbar = () => {
     } else {
       setUserCookie(null)
     }
+    console.log("Cookies.get 1", Cookies.get("user"))
     console.log("userCookie", cookie)
   }, [router, user]);
 
