@@ -13,6 +13,7 @@ const PaperCard = ({
     colorIndex,
     icon,
     title,
+    description,
     subtitle,
     rating,
     ratingCount,
@@ -24,8 +25,9 @@ const PaperCard = ({
     isBestSeller = false,
     className,
     allData,
-    onBuyClick= () => {},
-    onAddToCartClick = () => {}
+    onBuyClick = () => { },
+    onAddToCartClick = () => { },
+    isPurchased
 }) => {
 
     const colorVariants = {
@@ -106,7 +108,7 @@ const PaperCard = ({
                 <div className={cn("rounded-full p-2", colors.iconBg)}>
                     {icon || (
                         <div className="size-14 flex flex-col items-center justify-center relative">
-                            <Image src="/assets/images/home/offers/paper.png" alt={title} fill className="object-contain"/>
+                            <Image src="/assets/images/home/offers/paper.png" alt={title} fill className="object-contain" />
                         </div>
                     )}
                 </div>
@@ -127,7 +129,11 @@ const PaperCard = ({
                 </div>
             </div>
 
-            {benefits.length > 0 && (
+            <div className="min-h-20">
+                <p className="line-clamp-3 text-muted-foreground">{description}</p>
+            </div>
+
+            {/* {benefits.length > 0 && (
                 <div className="space-y-2">
                     {benefits.map((benefit, index) => (
                         <div key={index} className="flex items-start space-x-2">
@@ -138,7 +144,7 @@ const PaperCard = ({
                         </div>
                     ))}
                 </div>
-            )}
+            )} */}
 
             <div className="">
                 {originalPrice && (
@@ -152,7 +158,7 @@ const PaperCard = ({
             </div>
 
             <div className="flex flex-row gap-4 w-full">
-                {currentPrice && <Button className={cn("rounded-full py-6 flex-1", colors.button)} onClick={() => onBuyClick(allData)}>
+                {(currentPrice && !isPurchased) && <Button className={cn("rounded-full py-6 flex-1", colors.button)} onClick={() => onBuyClick(allData)}>
                     Buy Now
                 </Button>}
 

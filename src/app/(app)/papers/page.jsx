@@ -1,17 +1,29 @@
 "use client"
 
 import { getActivePaperCategories } from "@/services/paperCategories.services"
-import { getActivePaperGroups } from "@/services/paperGroups.services"
-import { toastError } from "@/utils/toast.utils"
-import { useQuery } from "@tanstack/react-query"
-import { useEffect, useMemo } from "react"
+import { getActivePaperGroups, purchasePaperGroupByCoin } from "@/services/paperGroups.services"
+import { toastError, toastSuccess } from "@/utils/toast.utils"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { useEffect, useMemo, useState } from "react"
 import { QUERY_KEYS as PAPER_CATEGORIES_QUERY_KEYS } from '@/app/admin/paper-categories/utils/constants'
 import { QUERY_KEYS as PAPER_GROUPS_QUERY_KEYS } from '@/app/admin/paper-groups/utils/constants'
 import PaperCard from "@/components/PaperCard"
 import Link from "next/link"
 import { ChevronsRight } from "lucide-react"
+import { useUser } from "@/contexts/UserProvider"
+import { QUERY_KEYS } from "@/utils/constants/query-keys"
+import { PurchaseModal } from "@/components/PurchaseModal"
+import { convertPriceToCoins } from "@/utils/price-to-coin-converter"
 
 export default function Page() {
+
+  const { user } = useUser()
+  const queryClient = useQueryClient()
+
+  const [currentCategory, setCurrentCategory] = useState(null)
+  const [purchaseModalOpen, setPurchaseModalOpen] = useState(false)
+  const [selectedPaperGroup, setSelectedPaperGroup] = useState(null)
+
 
   const { data: activePaperCategories, isLoading: activePaperCategoriesLoading, error: activePaperCategoriesError } = useQuery({
     queryKey: PAPER_CATEGORIES_QUERY_KEYS.ACTIVE_PAPER_CATEGORIES,
@@ -42,8 +54,46 @@ export default function Page() {
     }))
   }, [activePaperCategories])
 
+  const purchasePaperGroupByCoinMutation = useMutation({
+    mutationFn: purchasePaperGroupByCoin,
+    onSuccess: () => {
+      toastSuccess("paper group purchased successfully")
+      setPurchaseModalOpen(false)
+      queryClient.invalidateQueries({ queryKey: PAPER_GROUPS_QUERY_KEYS.ACTIVE_PAPER_GROUPS })
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.COIN_DETAILS })
+    },
+    onError: (error) => {
+      toastError(`Error while purchasing paper group by coins`, error)
+    }
+  })
+
+  const handleBuyClick = (data) => {
+    console.log("data", data)
+    setSelectedPaperGroup({ ...data, coin_cost: data.price ? convertPriceToCoins(data.price) : 0 })
+    console.log("data.price ? convertPriceToCoins(data.price) : 0", data.price ? convertPriceToCoins(data.price) : 0)
+    setPurchaseModalOpen(true)
+  }
+
+  const handleBuyWithCoins = (data) => {
+    console.log("data", data)
+    purchasePaperGroupByCoinMutation.mutate({ body: { paper_group_id: data.paper_group_id } })
+    // setPurchaseModalOpen(true)
+  }
+
+  const handleBuyWithPayment = () => {
+    // setPurchaseModalOpen(true)
+  }
+
   return (
     <main className="">
+      <PurchaseModal
+        isOpen={purchaseModalOpen}
+        onClose={() => setPurchaseModalOpen(false)}
+        paperGroup={selectedPaperGroup}
+        userCoins={user?.coins}
+        onBuyWithCoins={handleBuyWithCoins}
+        onBuyWithPayment={handleBuyWithPayment}
+      />
       <div className="flex flex-col items-center justify-center w-full max-w-7xl mx-auto md:p-10 p-5">
         <div className="flex flex-col justify-center gap-4 w-full">
           {paperCategoriesOptions?.map((category, index) => (<div key={category.value} className="flex flex-col gap-4 w-full">
@@ -59,6 +109,7 @@ export default function Page() {
                   categoryId={item.paper_category_id}
                   groupId={item.paper_group_id}
                   title={item.paper_group_title}
+                  description={item.paper_group_description}
                   rating={4.0}
                   ratingCount="1.2k Ratings"
                   benefits={["Best for people who want", "Best for people who want", "Best for people who want"]}
@@ -67,6 +118,8 @@ export default function Page() {
                   soldCount="15k"
                   isBestSeller={true}
                   allData={item}
+                  onBuyClick={handleBuyClick}
+                  isPurchased={item?.is_purchased}
                 />
               ))}
             </div>

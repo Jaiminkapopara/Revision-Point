@@ -7,9 +7,11 @@ export const getAllCookies = () => {
 };
 
 export const getCookie = (name) => {
+    console.log("document.cookie", document.cookie)
     const match = document.cookie
         .split("; ")
         .find(cookie => cookie.startsWith(`${name}=`));
+    console.log("match", match)
 
     return match ? decodeURIComponent(match.split("=")[1]) : null;
 };
