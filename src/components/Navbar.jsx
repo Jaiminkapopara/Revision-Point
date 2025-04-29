@@ -16,13 +16,16 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@/contexts/UserProvider";
 import { userSignOut } from "@/services/auth.services";
 import { QUERY_KEYS } from "@/utils/constants/query-keys";
+import Cookies from "js-cookie";
 
 const Navbar = () => {
 
   const router = useRouter()
   const { user, setUser } = useUser()
   const [userCookie, setUserCookie] = useState(null);
-  const cookie = getCookie("user")
+  const cookie = Cookies.get("user");
+
+  console.log("js-cookie Cookies", cookie)
 
   // const userCookie = typeof document !== "undefined" ? getCookie("user") : null
   useEffect(() => {
@@ -33,7 +36,7 @@ const Navbar = () => {
       setUserCookie(null)
     }
     console.log("userCookie", cookie)
-  }, [router, user, cookie]);
+  }, [router, user]);
 
 
   const { data: userDetails, isLoading: userDetailsLoading, error: userDetailsError } = useQuery({
