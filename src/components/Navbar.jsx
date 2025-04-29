@@ -22,6 +22,7 @@ const Navbar = () => {
   const router = useRouter()
   const { user, setUser } = useUser()
   const [userCookie, setUserCookie] = useState(null);
+  const cookie = getCookie("user")
 
   // const userCookie = typeof document !== "undefined" ? getCookie("user") : null
   useEffect(() => {
@@ -32,7 +33,7 @@ const Navbar = () => {
       setUserCookie(null)
     }
     console.log("userCookie", cookie)
-  }, [router, user]);
+  }, [router, user, cookie]);
 
 
   const { data: userDetails, isLoading: userDetailsLoading, error: userDetailsError } = useQuery({
