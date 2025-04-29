@@ -18,15 +18,16 @@ import { useUser } from "@/contexts/UserProvider";
 const formSchema = z.object({
     email: z.string().email("Invalid email"),
     password: z
-    .string()
-    .min(8, "Password must be at least 8 characters long")
-    .max(64, "Password must not exceed 64 characters")
-    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
-    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
-    .regex(/[0-9]/, "Password must contain at least one number")
-    .regex(/[@$!%*?&]/, "Password must contain at least one special character (@$!%*?&)")
-    .refine((password) => !password.includes(" "), {
-      message: "Password must not contain spaces"}) 
+        .string()
+        .min(8, "Password must be at least 8 characters long")
+        .max(64, "Password must not exceed 64 characters")
+        .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+        .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+        .regex(/[0-9]/, "Password must contain at least one number")
+        .regex(/[@$!%*?&]/, "Password must contain at least one special character (@$!%*?&)")
+        .refine((password) => !password.includes(" "), {
+            message: "Password must not contain spaces"
+        })
 });
 
 const defaultValues = {
@@ -37,7 +38,7 @@ const defaultValues = {
 const SignInForm = () => {
 
     const router = useRouter()
-  const { setUser } = useUser()
+    const { setUser } = useUser()
 
     const form = useForm({
         resolver: zodResolver(formSchema),
@@ -51,6 +52,7 @@ const SignInForm = () => {
             toastSuccess("SignIn successful.");
             form.reset(defaultValues);
             setUser(data.data.result)
+            localStorage.setItem("user", JSON.stringify(data.data.result));
             router.replace("/")
         },
         onError: (error) => {
@@ -59,7 +61,7 @@ const SignInForm = () => {
     });
 
     const onSubmit = (data) => {
-        signInMutation.mutate({ body: data})
+        signInMutation.mutate({ body: data })
     };
 
     return (

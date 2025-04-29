@@ -16,42 +16,37 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@/contexts/UserProvider";
 import { userSignOut } from "@/services/auth.services";
 import { QUERY_KEYS } from "@/utils/constants/query-keys";
-import Cookies from "js-cookie";
 
 const Navbar = () => {
 
   const router = useRouter()
   const { user, setUser } = useUser()
-  const [userCookie, setUserCookie] = useState(null);
-  const cookie = Cookies.get("user");
+  const [storedUser, setStoredUser] = useState(null);
 
-  console.log("js-cookie Cookies", cookie)
-
-  // const userCookie = typeof document !== "undefined" ? getCookie("user") : null
+  // const storedUser = typeof document !== "undefined" ? getCookie("user") : null
   useEffect(() => {
-    const cookie = typeof document !== "undefined" ? getCookie("user") : null;
-    if (cookie) {
-      setUserCookie(JSON.parse(cookie));
+    const userDetail = typeof document !== "undefined" ? localStorage.getItem("user") : null;
+    if (userDetail) {
+      setStoredUser(JSON.parse(userDetail));
     } else {
-      setUserCookie(null)
+      setStoredUser(null)
     }
-    console.log("Cookies.get 1", Cookies.get("user"))
-    console.log("userCookie", cookie)
+    console.log("storedUser", userDetail)
   }, [router, user]);
 
 
   const { data: userDetails, isLoading: userDetailsLoading, error: userDetailsError } = useQuery({
-    queryFn: () => getUserById({ userId: userCookie.user_id }),
+    queryFn: () => getUserById({ userId: storedUser.user_id }),
     queryKey: QUERY_KEYS.USER_DETAILS,
     select: data => data?.data?.result,
-    enabled: !!userCookie
+    enabled: !!storedUser
   })
 
   const { data: coinDetails, isLoading: coinDetailsLoading, error: coinDetailsError } = useQuery({
     queryFn: getCoinByUserId,
     queryKey: QUERY_KEYS.COIN_DETAILS,
     select: data => data?.data?.result,
-    enabled: !!userCookie
+    enabled: !!storedUser
   })
 
   useEffect(() => {
