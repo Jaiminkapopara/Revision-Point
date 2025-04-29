@@ -70,6 +70,7 @@ const Navbar = () => {
     onSuccess: () => {
       toastSuccess("Signed out successfully")
       setUser(null)
+      localStorage.removeItem("user");
       router.push("/");
     },
     onError: (error) => {
