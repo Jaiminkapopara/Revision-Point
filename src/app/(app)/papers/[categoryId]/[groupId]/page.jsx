@@ -3,7 +3,7 @@
 import { getActivePaperCategories } from "@/services/paperCategories.services"
 import { toastError, toastSuccess } from "@/utils/toast.utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useEffect, useMemo } from "react"
+import { use, useEffect, useMemo } from "react"
 import { QUERY_KEYS as PAPERS_QUERY_KEYS } from '@/app/admin/academic-papers/utils/constants'
 import { QUERY_KEYS as PAPER_GROUPS_QUERY_KEYS } from '@/app/admin/paper-groups/utils/constants'
 import { QUERY_KEYS as SCHOOL_QUERY_KEYS } from '@/app/admin/schools/utils/constants'
@@ -23,6 +23,10 @@ import { getActiveSchools } from "@/services/schools.services"
 import DownloadButton from "@/components/common/DownloadButton"
 import { createBookmarkPaper, deleteBookmarkPaper } from "@/services/bookmarkPapers.services"
 import { DataTablePagination } from "@/components/ui/table-pagination"
+import { useUser } from "@/contexts/UserProvider"
+import { QUERY_KEYS } from "./utils/constants"
+import { getUserPaperGroupAccessByPaperGroupId } from "@/services/paperGroupAccess.services"
+import { Tooltip } from "@/components/ui/tremor/tremor-tooltip"
 
 const columnsMapping = {
   paper_title: "Paper Title",
@@ -41,6 +45,7 @@ export default function Page() {
   const pathname = usePathname();
   const router = useRouter();
   const { groupId } = useParams()
+  const { user } = useUser()
 
   const { data: activePapers, isLoading: activePapersLoading, error: activePapersError } = useQuery({
     queryKey: PAPERS_QUERY_KEYS.ACTIVE_PAPERS_BY_GROUP_ID(groupId),
@@ -55,6 +60,16 @@ export default function Page() {
     select: data => data.data.result,
     enabled: !!groupId
   })
+
+  const { data: userAccess, isLoading: userAccessLoading, error: userAccessError } = useQuery({
+    queryKey: QUERY_KEYS.PAPER_GROUP_ACCESS,
+    queryFn: () => getUserPaperGroupAccessByPaperGroupId({ paperGroupId: groupId }),
+    select: data => data.data.result,
+    enabled: !!(groupId && user?.user_id)
+  })
+
+  console.log("user", user)
+  console.log("userAccess", userAccess)
 
   const { data: schools, isLoading: schoolsLoading, error: schoolsError } = useQuery({
     queryKey: SCHOOL_QUERY_KEYS.ACTIVE_SCHOOLS,
@@ -72,7 +87,10 @@ export default function Page() {
     if (schoolsError) {
       toastError("Error while fetching schools", schoolsError)
     }
-  }, [activePapersError, paperGroupError, schoolsError])
+    if (userAccessError) {
+      toastError("Error while fetching paper access", userAccessError)
+    }
+  }, [activePapersError, paperGroupError, schoolsError, userAccessError])
 
   const addBookmarkPaper = useMutation({
     mutationFn: createBookmarkPaper,
@@ -177,7 +195,7 @@ export default function Page() {
       header: <div className="flex items-center gap-2"><Trophy size={18} />Plan</div>,
       accessorKey: "is_premium",
       cell: ({ cell }) => (
-        cell?.getValue() ? (
+        (cell?.getValue() && !userAccess) ? (
           <Chip className='gap-1 p-2' variant='light' color='orange' radius='pill' border='none'><Lock size={18} /></Chip>
         ) : (
           <Chip className='gap-1 p-2' variant='light' color='blue' radius='pill' border='none'><LockOpen size={18} /></Chip>
@@ -190,20 +208,26 @@ export default function Page() {
       header: <div className="flex items-center gap-2"><Sparkles size={18} />Actions</div>,
       cell: ({ cell, row }) => (
         <div className='flex '>
-          {cell.row.original.paper_image_path && <DownloadButton size='icon' type='button' variant="ghost" className="rounded-full text-green-500 dark:text-green-700 hover:bg-green-500/20 dark:hover:bg-green-700/20 hover:text-green-600 dark:hover:text-green-600" fileUrl={cell.row.original.paper_image_path}>
-            <Download scale={18} />
-          </DownloadButton>}
-          <Button size='icon' type='button' variant="ghost" className="rounded-full text-blue-500 dark:text-blue-700 hover:bg-blue-500/20 dark:hover:bg-blue-700/20 hover:text-blue-600 dark:hover:text-blue-600" onClick={() => handleBookmark(cell.row.original.is_bookmarked, cell.row.original)}>
-            <BookmarkIcon scale={18} className={cn("h-4 w-4", cell.row.original.is_bookmarked && "fill-current")} />
-          </Button>
-          <Button size='icon' type='button' variant="ghost" className="rounded-full text-purple-500 dark:text-purple-700 hover:bg-purple-500/20 dark:hover:bg-purple-700/20 hover:text-purple-600 dark:hover:text-purple-600" onClick={() => router.push(`${pathname}/${cell.row.original.paper_id}`)}>
-            <NotebookPen scale={18} />
-          </Button>
+          {cell.row.original.paper_image_path && <Tooltip content="Download Paper">
+            <DownloadButton size='icon' type='button' variant="ghost" className="rounded-full text-green-500 dark:text-green-700 hover:bg-green-500/20 dark:hover:bg-green-700/20 hover:text-green-600 dark:hover:text-green-600" fileUrl={cell.row.original.paper_image_path}>
+              <Download scale={18} />
+            </DownloadButton>
+          </Tooltip>}
+          <Tooltip content="Bookmark Paper">
+            <Button size='icon' type='button' variant="ghost" className="rounded-full text-blue-500 dark:text-blue-700 hover:bg-blue-500/20 dark:hover:bg-blue-700/20 hover:text-blue-600 dark:hover:text-blue-600" onClick={() => handleBookmark(cell.row.original.is_bookmarked, cell.row.original)}>
+              <BookmarkIcon scale={18} className={cn("h-4 w-4", cell.row.original.is_bookmarked && "fill-current")} />
+            </Button>
+          </Tooltip>
+          <Tooltip content={(cell.row.original.is_premium && !userAccess) ? "Premium is Required" : "Practice Paper"}>
+            <Button size='icon' type='button' variant="ghost" className="rounded-full text-purple-500 dark:text-purple-700 hover:bg-purple-500/20 dark:hover:bg-purple-700/20 hover:text-purple-600 dark:hover:text-purple-600" onClick={() => router.push(`${pathname}/${cell.row.original.paper_id}`)} disabled={cell.row.original.is_premium && !userAccess}>
+              <NotebookPen scale={18} />
+            </Button>
+          </Tooltip>
         </div>
       ),
       enableSorting: false
     },
-  ], []);
+  ], [userAccess]);
 
   const tableInstance = useReactTable({
     columns,
@@ -240,7 +264,7 @@ export default function Page() {
           </div>
         </div>
       </div>
-      {(activePapersLoading || schoolsLoading) ? <div className="flex justify-center items-center"><CatLoader /></div> : <div className='space-y-4 w-full max-w-[96dvw] md:max-w-[98dvw] xl:max-w-7xl mx-auto md:p-10 p-5 overflow-x-auto '>
+      {(activePapersLoading || schoolsLoading || userAccessLoading) ? <div className="flex justify-center items-center"><CatLoader /></div> : <div className='space-y-4 w-full max-w-[96dvw] md:max-w-[98dvw] xl:max-w-7xl mx-auto md:p-10 p-5 overflow-x-auto '>
         <div className="px-2 overflow-x-auto">
           <PaperTableToolbar table={tableInstance} columnsMapping={columnsMapping} originalData={activePapers} schoolOptions={schoolOptions} />
         </div>

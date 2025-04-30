@@ -63,6 +63,7 @@ const PaperGroupForm = ({ isOpen, onHide, isEdit, paperCategoriesLoading, select
     useEffect(() => {
         if (paperGroup?.data?.result) {
             form.reset(paperGroup?.data?.result);
+            form.setValue("paper_group_image_path", null)
         }
     }, [paperGroup])
 

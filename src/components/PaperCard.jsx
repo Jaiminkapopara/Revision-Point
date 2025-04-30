@@ -153,14 +153,14 @@ const PaperCard = ({
                     </div>
                 )}
                 <div className="text-3xl font-bold text-navy-700 dark:text-white">
-                    {currentPrice ? <>{currency} {currentPrice}</> : "Free"}
+                    {Number(currentPrice) ? <>{currency} {currentPrice}</> : "Free"}
                 </div>
             </div>
 
             <div className="flex flex-row gap-4 w-full">
-                {(currentPrice && !isPurchased) && <Button className={cn("rounded-full py-6 flex-1", colors.button)} onClick={() => onBuyClick(allData)}>
+                {(Number(currentPrice) && !isPurchased) ? <Button className={cn("rounded-full py-6 flex-1", colors.button)} onClick={() => onBuyClick(allData)}>
                     Buy Now
-                </Button>}
+                </Button> : ""}
 
                 <Link href={`/papers/${categoryId}/${groupId}`} className="flex-1 flex">
                     <Button

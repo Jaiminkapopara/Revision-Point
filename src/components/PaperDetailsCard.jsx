@@ -58,9 +58,9 @@ export default function PaperDetailsCard({ data }) {
             <Separator className="" />
 
             <CardFooter className="flex justify-end">
-                <DownloadButton size="sm" variant="outline" fileUrl={data?.paper_image_path}>
+                {data?.paper_image_path && <DownloadButton size="sm" variant="outline" fileUrl={data?.paper_image_path}>
                     <Download size={16} /> Download Paper
-                </DownloadButton>
+                </DownloadButton>}
             </CardFooter>
         </Card>
     );
