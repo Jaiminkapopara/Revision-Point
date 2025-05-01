@@ -48,7 +48,7 @@ const QuestionList = ({ currentPaperId, setSelectedQuestion, setIsQuestionEdit, 
     <div className="space-y-2 flex flex-col justify-center items-center w-full">
       {(questionsLoading) ? <div className="flex justify-center items-center"><CatLoader /></div> :
         <>
-          {questions?.data?.result?.map(question => <QuestionCard data={question} topicOptions={topicOptions} isFreePaper/>)}
+          {questions?.data?.result?.map(question => <QuestionCard data={question} topicOptions={topicOptions} isFreePaper showEdit/>)}
         </>}
     </div>
   )

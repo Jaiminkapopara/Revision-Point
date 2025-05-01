@@ -51,6 +51,10 @@ import { levenshteinDistance } from "@/utils/fuzzy-matcher.utils.js";
 import { useMutation } from "@tanstack/react-query";
 import { createBookmarkQuestion, deleteBookmarkQuestion } from "@/services/bookmarkQuestions.services";
 import { toastError, toastSuccess } from "@/utils/toast.utils";
+import { updateQuestionStatus } from "@/services/questions.services";
+import { Switch } from "./ui/switch";
+import { Label } from "./ui/label";
+import { set } from "zod";
 
 const defaultValues = {
     option_id: "",
@@ -87,6 +91,7 @@ const QuestionCard = ({
     onEditQuestion,
     onBack,
     topicOptions,
+    showEdit = false
 }) => {
 
     const [activeTab, setActiveTab] = useState("question");
@@ -94,6 +99,7 @@ const QuestionCard = ({
     const [timeRemaining, setTimeRemaining] = useState(data?.timeLimit);
     const [timerComplete, setTimerComplete] = useState(false);
     const [bookmarked, setBookmarked] = useState(data?.isBookmarked);
+    const [questionStatus, setQuestionStatus] = useState(data?.status || "active");
     const timerRef = useRef(null);
     const confettiRef = useRef(null);
 
@@ -106,6 +112,18 @@ const QuestionCard = ({
         name: "blanks",
         control: form.control,
     });
+
+    const updateQuestionStatusMutation = useMutation({
+        mutationFn: updateQuestionStatus,
+        onSuccess: (data, variables) => {
+            setQuestionStatus(variables?.body.status);
+            toastSuccess("Question status updated successfully");
+            setQuestionStatus(questionStatus === "active" ? "inactive" : "active");
+        },
+        onError: (error) => {
+            toastError(`Error updating question status`, error);
+        }
+    })
 
     const addBookmarkQuestion = useMutation({
         mutationFn: createBookmarkQuestion,
@@ -128,6 +146,10 @@ const QuestionCard = ({
             toastError(`Error removing bookmarked question`, error);
         }
     })
+
+    const handleQuestionStatusChange = (status) => {
+        updateQuestionStatusMutation.mutate({ questionId: data?.questionId, body: { status: status ? "active" : "inactive" } });
+    }
 
     const handleBookmark = () => {
         if (bookmarked) {
@@ -232,8 +254,6 @@ const QuestionCard = ({
     };
 
     const handleFormSubmit = (formData) => {
-        console.log("formData", formData);
-
         if (data?.questionType?.toLowerCase() === "mcq") {
             const correctOption = data?.options?.find(
                 (option) => option.is_correct === 1
@@ -714,6 +734,17 @@ const QuestionCard = ({
                         <Button variant="outline" onClick={onBack}>
                             Back
                         </Button>
+                    </div>
+                )}
+
+                {(!isPreview && showEdit) && (
+                    <div className="w-full flex justify-end items-center border-t pt-2 gap-2">
+                        <Label>Change Question Status</Label>
+                        <Switch
+                            checked={data?.status === "active" || questionStatus === "active"}
+                            onCheckedChange={handleQuestionStatusChange}
+                            className="cursor-pointer"
+                        />
                     </div>
                 )}
             </CardFooter>

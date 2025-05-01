@@ -192,8 +192,6 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, ed
   }
 
   const handleFormSubmit = (data) => {
-    console.log("data:", data)
-
     const formData = new FormData()
     formData.append("paperId", currentPaperId)
     Object.keys(data).forEach((key) => {

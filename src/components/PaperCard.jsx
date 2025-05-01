@@ -14,6 +14,7 @@ const PaperCard = ({
     icon,
     title,
     description,
+    coverImage,
     subtitle,
     rating,
     ratingCount,
@@ -108,7 +109,7 @@ const PaperCard = ({
                 <div className={cn("rounded-full p-2", colors.iconBg)}>
                     {icon || (
                         <div className="size-14 flex flex-col items-center justify-center relative">
-                            <Image src="/assets/images/home/offers/paper.png" alt={title} fill className="object-contain" />
+                            <Image src={coverImage ? coverImage : "/assets/images/home/offers/paper.png"} alt={title} fill className="object-contain" />
                         </div>
                     )}
                 </div>

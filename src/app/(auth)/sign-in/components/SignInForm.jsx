@@ -48,7 +48,6 @@ const SignInForm = () => {
     const signInMutation = useMutation({
         mutationFn: userSignIn,
         onSuccess: (data) => {
-            console.log("data", data)
             toastSuccess("SignIn successful.");
             form.reset(defaultValues);
             setUser(data.data.result)

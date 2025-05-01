@@ -68,9 +68,6 @@ export default function Page() {
     enabled: !!(groupId && user?.user_id)
   })
 
-  console.log("user", user)
-  console.log("userAccess", userAccess)
-
   const { data: schools, isLoading: schoolsLoading, error: schoolsError } = useQuery({
     queryKey: SCHOOL_QUERY_KEYS.ACTIVE_SCHOOLS,
     queryFn: getActiveSchools,

@@ -169,8 +169,6 @@ const TopicTable = ({ setSelectedTopic, setIsTopicEdit, setShowTopicForm }) => {
     },
   ], []);
 
-  console.log("OrganizedTopics", OrganizedTopics)
-
   const tableInstance = useReactTable({
     columns,
     state: { expanded },

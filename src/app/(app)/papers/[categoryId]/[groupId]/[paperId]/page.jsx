@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query"
 import { useParams } from "next/navigation"
-import { getAllQuestionsWithDetailsByPaperId } from "@/services/questions.services"
+import { getActiveQuestionsByPaperId, getAllQuestionsWithDetailsByPaperId } from "@/services/questions.services"
 import { QUERY_KEYS as QUESTIONS_QUERY_KEYS } from "@/app/admin/academic-papers/[paperId]/utils/constants"
 import { QUERY_KEYS as TOPIC_QUERY_KEYS } from "@/app/admin/topics/utils/constants"
 import { QUERY_KEYS as PAPER_QUERY_KEYS } from "@/app/admin/academic-papers/utils/constants"
@@ -23,8 +23,8 @@ export default function Page() {
   const { paperId } = useParams()
 
   const { data: questions, isLoading: questionsLoading, error: questionsError } = useQuery({
-    queryKey: QUESTIONS_QUERY_KEYS.QUESTIONS(paperId),
-    queryFn: () => getAllQuestionsWithDetailsByPaperId({ paperId: paperId }),
+    queryKey: QUESTIONS_QUERY_KEYS.ACTIVE_QUESTIONS(paperId),
+    queryFn: () => getActiveQuestionsByPaperId({ paperId: paperId }),
     select: data => data?.data?.result,
     enabled: !!paperId,
   })

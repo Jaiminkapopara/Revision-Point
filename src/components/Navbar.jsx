@@ -31,7 +31,6 @@ const Navbar = () => {
     } else {
       setStoredUser(null)
     }
-    console.log("storedUser", userDetail)
   }, [router, user]);
 
 
@@ -60,7 +59,6 @@ const Navbar = () => {
 
   useEffect(() => {
     if (userDetails || coinDetails) {
-      console.log("setting user details")
       setUser({ ...userDetails, coins: coinDetails?.[0]?.coins })
     }
   }, [userDetails, coinDetails])
@@ -82,8 +80,6 @@ const Navbar = () => {
     signOutMutation.mutate();
   }
 
-  console.log("user", user)
-
   return (
     <nav className="flex justify-between items-center p-4 w-full">
       <div className="flex items-center justify-between gap-4 w-full max-w-8xl mx-auto">
@@ -95,8 +91,8 @@ const Navbar = () => {
           <Link href="/" className="hover:text-blue-primary">Tutions</Link>
           <Link href="/" className="hover:text-blue-primary">Assessments</Link>
           <Link href="/" className="hover:text-blue-primary">Schools</Link>
-          {/* <Link href="/games" className="hover:text-blue-primary">Games</Link> */}
-          <Link href="/admin" className="hover:text-blue-primary">Admin</Link>
+          <Link href="/games" className="hover:text-blue-primary">Games</Link>
+          {user?.user_type === "admin" && <Link href="/admin" className="hover:text-blue-primary">Admin</Link>}
         </div>
         <div className="flex items-center gap-2 justify-center ">
           {!user && <Button variant="primary-outline" className="" onClick={() => router.push("/sign-in")}><LogIn /><span className="hidden md:block">Sign In</span></Button>}

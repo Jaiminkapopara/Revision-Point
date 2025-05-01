@@ -68,14 +68,11 @@ export default function Page() {
   })
 
   const handleBuyClick = (data) => {
-    console.log("data", data)
     setSelectedPaperGroup({ ...data, coin_cost: data.price ? convertPriceToCoins(data.price) : 0 })
-    console.log("data.price ? convertPriceToCoins(data.price) : 0", data.price ? convertPriceToCoins(data.price) : 0)
     setPurchaseModalOpen(true)
   }
 
   const handleBuyWithCoins = (data) => {
-    console.log("data", data)
     purchasePaperGroupByCoinMutation.mutate({ body: { paper_group_id: data.paper_group_id } })
     // setPurchaseModalOpen(true)
   }
@@ -110,6 +107,7 @@ export default function Page() {
                   groupId={item.paper_group_id}
                   title={item.paper_group_title}
                   description={item.paper_group_description}
+                  // coverImage={item.paper_group_image_path}
                   rating={4.0}
                   ratingCount="1.2k Ratings"
                   benefits={["Best for people who want", "Best for people who want", "Best for people who want"]}
