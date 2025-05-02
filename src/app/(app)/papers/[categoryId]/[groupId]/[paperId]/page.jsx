@@ -17,10 +17,21 @@ import { Loader, Presentation } from "lucide-react"
 import Whiteboard from "@/components/whiteboard/Whiteboard"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Button } from "@/components/ui/button"
+import { useUser } from "@/contexts/UserProvider"
+import { QUERY_KEYS } from "../utils/constants"
+import { getUserPaperGroupAccessByPaperGroupId } from "@/services/paperGroupAccess.services"
 
 export default function Page() {
 
-  const { paperId } = useParams()
+  const { user } = useUser()
+  const { paperId, groupId } = useParams()
+
+  const { data: userAccess, isLoading: userAccessLoading, error: userAccessError } = useQuery({
+    queryKey: QUERY_KEYS.PAPER_GROUP_ACCESS,
+    queryFn: () => getUserPaperGroupAccessByPaperGroupId({ paperGroupId: groupId }),
+    select: data => data.data.result,
+    enabled: !!(groupId && user?.user_id)
+  })
 
   const { data: questions, isLoading: questionsLoading, error: questionsError } = useQuery({
     queryKey: QUESTIONS_QUERY_KEYS.ACTIVE_QUESTIONS(paperId),
@@ -43,6 +54,9 @@ export default function Page() {
   })
 
   useEffect(() => {
+    if (userAccessError) {
+      toastError("Error while fetching user access", userAccessError)
+    }
     if (questionsError) {
       toastError("Error while fetching questions", questionsError)
     }
@@ -52,7 +66,7 @@ export default function Page() {
     if (topicsError) {
       toastError("Error while fetching topics", topicsError)
     }
-  }, [questionsError, paperError, topicsError])
+  }, [userAccessError, questionsError, paperError, topicsError])
 
   const topicOptions = useMemo(() => {
     if (topics) {
@@ -66,9 +80,9 @@ export default function Page() {
 
   return (
     <div className="max-w-7xl mx-auto flex gap-4 flex-col-reverse lg:flex-row justify-center items-center lg:items-start w-full p-4">
-      {(questionsLoading || topicsLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
+      {(questionsLoading || topicsLoading || userAccessLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
         <div className="space-y-2 flex flex-col justify-center items-center">
-          {questions?.map(question => <QuestionCard key={question.questionId} data={question} topicOptions={topicOptions} isFreePaper />)}
+          {questions?.map(question => <QuestionCard key={question.questionId} data={question} topicOptions={topicOptions} hasSubscription={!userAccess} />)}
         </div>}
       <div className='lg:sticky lg:top-6 flex-1 w-full flex justify-center '>
         {paperLoading ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <PaperDetailsCard data={paper} />}
@@ -80,7 +94,7 @@ export default function Page() {
             // size="icon"
             className="fixed bottom-6 right-6 z-50 shadow-lg rounded-full size-16"
           >
-            <Presentation className="size-8"/>
+            <Presentation className="size-8" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-full max-w-7xl">
