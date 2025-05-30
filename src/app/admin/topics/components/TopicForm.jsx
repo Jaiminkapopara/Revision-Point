@@ -18,7 +18,7 @@ import { createQuestionTopic, getQuestionTopicById, updateQuestionTopic } from '
 
 const schema = yup.object().shape({
     topic_name: yup.string().required("Topic Name is required"),
-    topic_description: yup.string().required("Description is required"),
+    topic_description: yup.string().notRequired("Description is required"),
     status: yup.string().notRequired(),
     parent_topic_id: yup.string().notRequired(),
 })
@@ -144,7 +144,7 @@ const TopicForm = ({ isOpen, onHide, isEdit, selectedData, topicOptions, isTopic
                                     name="topic_description"
                                     render={({ field }) => (
                                         <FormItem className="col-span-1">
-                                            <FormLabel required>Description</FormLabel>
+                                            <FormLabel>Description</FormLabel>
                                             <FormControl>
                                                 <TextareaAutosize
                                                     variant='ringShadow'

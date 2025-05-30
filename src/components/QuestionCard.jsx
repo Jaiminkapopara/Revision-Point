@@ -12,12 +12,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {
     Popover,
     PopoverContent,
     PopoverTrigger,
@@ -55,6 +49,7 @@ import { updateQuestionStatus } from "@/services/questions.services";
 import { Switch } from "./ui/switch";
 import { Label } from "./ui/label";
 import { set } from "zod";
+import { Tooltip } from "./ui/tremor/tremor-tooltip";
 
 const defaultValues = {
     option_id: "",
@@ -352,9 +347,7 @@ const QuestionCard = ({
                             )}
 
                             {/* timer */}
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
+                                <Tooltip content="Timer">
                                         <div className="flex gap-0 justify-center items-center">
                                             <Button
                                                 variant="outline"
@@ -373,45 +366,36 @@ const QuestionCard = ({
                                                 </span>
                                             </Button>
                                         </div>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>{timerRunning ? "Pause timer" : "Start timer"}</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
+                                    </Tooltip>
 
                             {/* question level */}
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                    <Button
-                                        variant="outline"
-                                        size="icon"
-                                        className="h-8 w-8 rounded-full"
-                                    >
-                                        <Brain className="h-4 w-4" />
-                                    </Button>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-80">
-                                    <div className="space-y-2">
-                                        <h4 className="font-medium">Question Level</h4>
-                                        <p className="text-sm text-muted-foreground capitalize">
-                                            {data?.questionLevel}
-                                        </p>
+                            <Tooltip content="Question Level">
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-8 w-8 rounded-full"
+                                >
+                                    <div className="font-semibold">
+                                        {data?.questionLevel === "easy" && "E"}
+                                        {data?.questionLevel === "moderate" && "M"}
+                                        {data?.questionLevel === "hard" && "H"}
                                     </div>
-                                </PopoverContent>
-                            </Popover>
+                                </Button>
+                            </Tooltip>
 
                             {/* hint */}
                             <Popover>
-                                <PopoverTrigger asChild>
-                                    <Button
-                                        variant="outline"
-                                        size="icon"
-                                        className="h-8 w-8 rounded-full"
-                                    >
-                                        <LightbulbIcon className="h-4 w-4" />
-                                    </Button>
-                                </PopoverTrigger>
+                                <Tooltip content="Hint">
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            variant="outline"
+                                            size="icon"
+                                            className="h-8 w-8 rounded-full"
+                                        >
+                                            <LightbulbIcon className="h-4 w-4" />
+                                        </Button>
+                                    </PopoverTrigger>
+                                </Tooltip>
                                 <PopoverContent className="w-80">
                                     <div className="space-y-2">
                                         <h4 className="font-medium">Hint</h4>
@@ -424,15 +408,17 @@ const QuestionCard = ({
 
                             {/* equation */}
                             <Popover>
-                                <PopoverTrigger asChild>
-                                    <Button
-                                        variant="outline"
-                                        size="icon"
-                                        className="h-8 w-8 rounded-full"
-                                    >
-                                        <Info className="h-4 w-4" />
-                                    </Button>
-                                </PopoverTrigger>
+                                <Tooltip content="Equation">
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            variant="outline"
+                                            size="icon"
+                                            className="h-8 w-8 rounded-full"
+                                        >
+                                            <Info className="h-4 w-4" />
+                                        </Button>
+                                    </PopoverTrigger>
+                                </Tooltip>
                                 <PopoverContent className="min-w-96 max-h-96">
                                     <div className="space-y-2 relative max-w-lg mx-auto">
                                         <h4 className="font-medium">Relevant Equation</h4>
@@ -455,35 +441,28 @@ const QuestionCard = ({
                             </Popover>
 
                             {/* bookmark */}
-                            <TooltipProvider>
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button
-                                            variant="outline"
-                                            size="icon"
-                                            className={cn(
-                                                "h-8 w-8 rounded-full",
-                                                bookmarked && "text-primary fill-primary"
-                                            )}
-                                            onClick={handleBookmark}
-                                        // disabled={isPreview}
-                                        >
-                                            <BookmarkIcon
-                                                className={cn("h-4 w-4", bookmarked && "fill-current")}
-                                            />
-                                            <span className="sr-only">
-                                                {bookmarked ? "Remove bookmark" : "Add bookmark"}
-                                            </span>
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>{bookmarked ? "Remove bookmark" : "Add bookmark"}</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                            </TooltipProvider>
+                            <Tooltip content={bookmarked ? "Remove bookmark" : "Add bookmark"}>
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className={cn(
+                                        "h-8 w-8 rounded-full",
+                                        bookmarked && "text-primary fill-primary"
+                                    )}
+                                    onClick={handleBookmark}
+                                // disabled={isPreview}
+                                >
+                                    <BookmarkIcon
+                                        className={cn("h-4 w-4", bookmarked && "fill-current")}
+                                    />
+                                    <span className="sr-only">
+                                        {bookmarked ? "Remove bookmark" : "Add bookmark"}
+                                    </span>
+                                </Button>
+                            </Tooltip>
                         </div>
                     </div>
-                </div>
+                </div >
 
                 {timerRunning && (
                     <div className="px-6 pb-2">
@@ -693,7 +672,7 @@ const QuestionCard = ({
                         )}
                     </TabsContent>
                 </CardContent>
-            </Tabs>
+            </Tabs >
 
             <CardFooter className="flex flex-col justify-between items-start gap-2">
                 {/* Topics */}
@@ -748,7 +727,7 @@ const QuestionCard = ({
                     </div>
                 )}
             </CardFooter>
-        </Card>
+        </Card >
     );
 };
 

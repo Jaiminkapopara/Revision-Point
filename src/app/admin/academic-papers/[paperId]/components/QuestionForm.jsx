@@ -818,7 +818,7 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, ed
                       name="timeLimit"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel required>Timer (minutes)</FormLabel>
+                          <FormLabel required>Timer (Seconds)</FormLabel>
                           <FormControl>
                             <Input
                               type="number"
@@ -829,7 +829,7 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, ed
                             />
                           </FormControl>
                           <FormDescription>
-                            Set a countdown time limit for this question (in minutes).
+                            Set a countdown time limit for this question (in seconds).
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
