@@ -39,10 +39,16 @@ export const PAPER_TYPE_OPTIONS = [
         label: "Mock",
     },
     {
-        value: "practice",
-        label: "Practice",
+        value: "assessment",
+        label: "Assessment",
     }
 ]
+
+export const PAPEER_TYPES_OBJECT = {
+    past_paper: "past_paper",
+    mock: "mock",
+    assessment: "assessment"
+}
 
 export const YES_NO_OPTIONS = [
     {
@@ -75,4 +81,23 @@ export const PLAN_OPTIONS = [
         value: 0,
         label: "Free"
     }
+]
+
+export const AGE_GROUP_OPTIONS = [
+    {
+        value: "pre_11_+",
+        label: "Pre 11+"
+    },
+    {
+        value: "11_+",
+        label: "11+"
+    },
+    {
+        value: "13_+",
+        label: "13+"
+    },
+    {
+        value: "1_to_6",
+        label: "1 To 6"
+    },
 ]

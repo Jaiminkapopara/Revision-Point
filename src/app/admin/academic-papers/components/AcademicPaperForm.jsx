@@ -5,7 +5,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useForm } from "react-hook-form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/tremor/tremor-dialog';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { TextareaAutosize } from '@/components/ui/textarea-autosize';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -24,16 +24,15 @@ import ReactSelect from '@/components/ui/react-select/react-select';
 const schema = yup.object().shape({
   paper_title: yup.string().required("Paper Name is required"),
   paper_description: yup.string().notRequired(),
-  board_id: yup.string().required("Board is required"),
-  school_id: yup.string().required("School is required"),
-  subject_id: yup.string().required("Subject is required"),
-  paper_year: yup.number().required("Year is required"),
+  board_id: yup.string().notRequired("Board is required"),
+  school_id: yup.string().notRequired("School is required"),
+  paper_year: yup.number().notRequired("Year is required"),
   difficulty_level: yup.string().required("Difficulty Level is required"),
-  paper_type: yup.string().required("Paper Type is required"),
   duration: yup.number().min(1, "Duration must be greater than 0").required("Duration is required"),
   total_marks: yup.number().min(1, "Total Marks must be greater than 0").required("Total Marks is required"),
   paper_image_path: yup.mixed().notRequired(),
   is_premium: yup.number().required("Is Premium is required"),
+  topics: yup.array().of(yup.string()).notRequired(),
   status: yup.string().notRequired(),
   paper_group_id: yup.string().required("Paper Group is required")
 })
@@ -43,19 +42,18 @@ const defaultValues = {
   paper_description: '',
   board_id: '',
   school_id: '',
-  subject_id: '',
   paper_year: null,
   difficulty_level: '',
-  paper_type: '',
   duration: null,
   total_marks: null,
   paper_image_path: '',
   is_premium: 1,
+  topics: [],
   status: 'active',
   paper_group_id: null
 }
 
-const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoardOptions, subjectOptions, paperGroupsOptions, schoolOptions, isOptionsLoading }) => {
+const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoardOptions, paperGroupsOptions, schoolOptions, topicOptions, isOptionsLoading }) => {
 
   const queryClient = useQueryClient();
 
@@ -195,7 +193,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                   name="board_id"
                   render={({ field }) => (
                     <FormItem className="col-span-1">
-                      <FormLabel required>Education Board</FormLabel>
+                      <FormLabel>Education Board</FormLabel>
                       <FormControl>
                         <Select onValueChange={field.onChange} value={field.value} >
                           <FormControl>
@@ -225,7 +223,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                   name="school_id"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel required>School</FormLabel>
+                      <FormLabel>School</FormLabel>
                       <FormControl>
                         <ReactSelect
                           value={schoolOptions ? schoolOptions.find((option) => field.value === option.value) : null}
@@ -242,40 +240,10 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
 
                 <FormField
                   control={form.control}
-                  name="subject_id"
-                  render={({ field }) => (
-                    <FormItem className="col-span-1">
-                      <FormLabel required>Subject</FormLabel>
-                      <FormControl>
-                        <Select onValueChange={field.onChange} value={field.value} >
-                          <FormControl>
-                            <SelectTrigger variant='ringShadow' isLoading={isOptionsLoading}>
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {subjectOptions.map((option) => (
-                              <SelectItem
-                                key={option.value}
-                                value={option.value}
-                              >
-                                {option.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
                   name="paper_year"
                   render={({ field }) => (
                     <FormItem className="col-span-1">
-                      <FormLabel required>Academic Paper Year</FormLabel>
+                      <FormLabel>Academic Paper Year</FormLabel>
                       <FormControl>
                         <Input variant='ringShadow' {...field} type="number" />
                       </FormControl>
@@ -301,38 +269,6 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                           </FormControl>
                           <SelectContent>
                             {DIFFICULTY_LEVEL_OPTIONS.map((option) => (
-                              <SelectItem
-                                key={option.value}
-                                value={option.value}
-                              >
-                                {option.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="paper_type"
-                  render={({ field }) => (
-                    <FormItem className="col-span-1">
-                      <FormLabel required>Paper Type</FormLabel>
-                      <FormControl>
-                        <Select onValueChange={field.onChange} value={field.value} >
-                          <FormControl>
-                            <SelectTrigger
-                              variant='ringShadow'
-                            >
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {PAPER_TYPE_OPTIONS.map((option) => (
                               <SelectItem
                                 key={option.value}
                                 value={option.value}
@@ -403,6 +339,28 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                           </SelectContent>
                         </Select>
                       </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="topics"
+                  render={({ field }) => (
+                    <FormItem className="col-span-2">
+                      <FormLabel>Topics</FormLabel>
+                      <FormControl>
+                        <ReactSelect
+                          value={topicOptions ? topicOptions.filter((option) => field.value && field.value.includes(option.value)) : []}
+                          onChange={(e) => field.onChange(e.map((option) => option.value))}
+                          options={topicOptions}
+                          placeholder=''
+                          isMulti
+                          isDisabled={isOptionsLoading}
+                        />
+                      </FormControl>
+                      <FormDescription>** Select if paper category is type of mock</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}

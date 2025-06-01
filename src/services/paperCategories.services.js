@@ -27,6 +27,15 @@ export const getPaperCategoryById = async (data) => {
     }
 }
 
+export const getPaperCategoryByPaperType = async (data) => {
+    try {
+        const response = await api.get(`/paper-categories/paper-type/${data.paperType}`);
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}
+
 export const createPaperCategory = async (data) => {
     try {
         const response = await api.post(`/paper-categories/`, data.body);

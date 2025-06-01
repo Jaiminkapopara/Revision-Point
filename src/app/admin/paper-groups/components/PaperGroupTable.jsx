@@ -51,6 +51,10 @@ const PaperGroupTable = ({ setSelectedPaperGroup, setIsPaperGroupEdit, setShowPa
       accessorKey: "paper_category_title",
     },
     {
+      header: "Subject",
+      accessorKey: "subject_name",
+    },
+    {
       header: "Paper Group Price",
       accessorKey: "price",
     },

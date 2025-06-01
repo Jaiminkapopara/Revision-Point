@@ -9,6 +9,7 @@ import { QUERY_KEYS as BOARD_QUERY_KEYS } from '../education-boards/utils/consta
 import { QUERY_KEYS as SUBJECT_QUERY_KEYS } from '../subjects/utils/constants'
 import { QUERY_KEYS as PAPER_GROUPS_QUERY_KEYS } from '../paper-groups/utils/constants'
 import { QUERY_KEYS as SCHOOL_QUERY_KEYS } from '../schools/utils/constants'
+import { QUERY_KEYS as TOPIC_QUERY_KEYS } from '../topics/utils/constants'
 import { getAllEducationBoards } from '@/services/educationBoards.services'
 import { getAllSubjects } from '@/services/subjects.services'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ import { Separator } from '@/components/ui/separator'
 import { toastError } from '@/utils/toast.utils'
 import { getActivePaperGroups } from '@/services/paperGroups.services'
 import { getActiveSchools } from '@/services/schools.services'
+import { getActiveQuestionTopics } from '@/services/questionTopics.services'
 
 const page = () => {
 
@@ -48,7 +50,12 @@ const page = () => {
         select: data => data.data.result
     })
 
-    // TODO: check how error comes here for second parameter
+    const { data: topics, isLoading: topicsLoading, error: topicsError } = useQuery({
+        queryKey: TOPIC_QUERY_KEYS.ACTIVE_TOPICS,
+        queryFn: getActiveQuestionTopics,
+        select: data => data.data.result
+    })
+
     useEffect(() => {
         if (boardsError) {
             toastError("Error while fetching education boards", boardsError)
@@ -62,7 +69,10 @@ const page = () => {
         if (schoolsError) {
             toastError("Error while fetching schools", schoolsError)
         }
-    }, [boardsError, subjectsError, paperGroupError, schoolsError])
+        if (topicsError) {
+            toastError("Error while fetching topics", topicsError)
+        }
+    }, [boardsError, subjectsError, paperGroupError, schoolsError, topicsError])
 
     const boardOptions = useMemo(() => {
         if (boards) {
@@ -108,6 +118,14 @@ const page = () => {
         return []
     }, [schools])
 
+    const topicOptions = useMemo(() => {
+        if (!topics) return []
+        return topics?.map((topic) => ({
+            label: topic.topic_name,
+            value: topic.topic_id
+        }))
+    }, [topics])
+
     const handleOpenPaperForm = () => {
         setShowPaperForm(true)
         setIsPaperEdit(false)
@@ -131,7 +149,8 @@ const page = () => {
                 subjectOptions={subjectOptions}
                 paperGroupsOptions={paperGroupsOptions}
                 schoolOptions={schoolOptions}
-                isOptionsLoading={boardsLoading || subjectsLoading || paperGroupLoading || schoolsLoading}
+                topicOptions={topicOptions}
+                isOptionsLoading={boardsLoading || subjectsLoading || paperGroupLoading || schoolsLoading || topicsLoading}
             />
             <div className='space-y-1'>
                 <div className='flex justify-end gap-2'>
@@ -143,6 +162,7 @@ const page = () => {
                         setSelectedPaper={setSelectedPaper}
                         setIsPaperEdit={setIsPaperEdit}
                         setShowPaperForm={setShowPaperForm}
+                        topicOptions={topicOptions}
                     />
                 </div>
             </div>

@@ -12,8 +12,10 @@ import RowDetailsModal from '@/components/common/RowDetailsModal'
 import CatLoader from '@/components/loaders/CatLoader'
 import { getAllAcademicPapers } from '@/services/academicPapers.services'
 import { redirect, usePathname, useRouter } from 'next/navigation'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { DIFFICULTY_LEVEL_OPTIONS } from '@/utils/constants/common-constants'
 
-const AcademicPaperTable = ({ setSelectedPaper, setIsPaperEdit, setShowPaperForm }) => {
+const AcademicPaperTable = ({ setSelectedPaper, setIsPaperEdit, setShowPaperForm, topicOptions }) => {
 
   const router = useRouter();
   const pathname = usePathname();
@@ -48,7 +50,7 @@ const AcademicPaperTable = ({ setSelectedPaper, setIsPaperEdit, setShowPaperForm
       enableSorting: false,
       cell: ({ cell }) => (
         <Button size="icon" variant="ghost" className="text-blue-500" onClick={() => router.push(`${pathname}/${cell.row.original.paper_id}`)}>
-          <SquareArrowOutUpRight size={16}/>
+          <SquareArrowOutUpRight size={16} />
         </Button>
       )
     },
@@ -71,6 +73,45 @@ const AcademicPaperTable = ({ setSelectedPaper, setIsPaperEdit, setShowPaperForm
       enableSorting: false
     },
     {
+      header: "Topics",
+      accessorKey: "topics",
+      cell: ({ cell }) => {
+        const value = cell.getValue()
+        if (value) {
+          const visibleTopics = value.slice(0, 2)
+          const hiddenTopics = value.slice(2)
+          const hasHiddenTopics = hiddenTopics.length > 0
+
+          return (
+            <div className="flex items-center flex-wrap gap-2 w-40">
+              {visibleTopics.map((topic) => (
+                <span key={topic} className="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground">{topicOptions.find((option) => option.value === topic)?.label}</span>
+              ))}
+              {hasHiddenTopics && (
+                <>
+                  <Popover>
+                    <PopoverTrigger>
+                      <Button variant="ghost" className="h-8">
+                        <span className="text-xs text-blue-500">+{hiddenTopics.length} more</span>
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent>
+                      <div className="flex items-center gap-2 min-w-40 flex-wrap">
+                        {hiddenTopics.map((topic) => (
+                          <span key={topic} className="text-xs px-2 py-1 rounded-full bg-muted text-muted-foreground">{topicOptions.find((option) => option.value === topic)?.label}</span>
+                        ))}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </>
+              )}
+            </div>
+          )
+        }
+      },
+      enableSorting: false
+    },
+    {
       header: "Board",
       accessorKey: "board_name",
       enableSorting: false
@@ -81,22 +122,15 @@ const AcademicPaperTable = ({ setSelectedPaper, setIsPaperEdit, setShowPaperForm
       enableSorting: false
     },
     {
-      header: "Subject",
-      accessorKey: "subject_name",
-      enableSorting: false
-    },
-    {
       header: "Paper Year",
       accessorKey: "paper_year",
     },
     {
       header: "Difficulty Level",
       accessorKey: "difficulty_level",
-      enableSorting: false
-    },
-    {
-      header: "Paper Type",
-      accessorKey: "paper_type",
+      cell: ({ cell }) => (
+        <div className="flex items-center gap-2 min-w-40">{DIFFICULTY_LEVEL_OPTIONS.find((option) => option.value === cell.getValue())?.label}</div>
+      ),
       enableSorting: false
     },
     {
@@ -139,7 +173,7 @@ const AcademicPaperTable = ({ setSelectedPaper, setIsPaperEdit, setShowPaperForm
       ),
       enableSorting: false
     },
-  ], []);
+  ], [topicOptions]);
 
   const tableInstance = useReactTable({
     columns,

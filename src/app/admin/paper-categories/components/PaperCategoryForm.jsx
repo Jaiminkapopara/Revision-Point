@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { TextareaAutosize } from '@/components/ui/textarea-autosize';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { STATUS_OPTIONS } from '@/utils/constants/common-constants';
+import { AGE_GROUP_OPTIONS, PAPER_TYPE_OPTIONS, STATUS_OPTIONS } from '@/utils/constants/common-constants';
 import { QUERY_KEYS } from '../utils/constants';
 import { Button } from '@/components/ui/button';
 import { toastError, toastSuccess } from '@/utils/toast.utils';
@@ -19,12 +19,16 @@ import { createPaperCategory, getPaperCategoryById, updatePaperCategory } from '
 const defaultValues = {
     paper_category_title: '',
     paper_category_description: '',
+    paper_type: 'past_paper',
+    age_group: '',
     status: 'active',
 }
 
 const schema = yup.object().shape({
     paper_category_title: yup.string().required("Paper Category is required"),
     paper_category_description: yup.string().notRequired(),
+    paper_type: yup.string().required("Paper Type is required"),
+    age_group: yup.string().required("Age Group is required"),
     status: yup.string().notRequired(),
 })
 
@@ -136,6 +140,66 @@ const PaperCategoryForm = ({ isOpen, onHide, isEdit, selectedData }) => {
                                                     onValueChange={field.onChange}
                                                     {...field}
                                                 />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                <FormField
+                                    control={form.control}
+                                    name="paper_type"
+                                    render={({ field }) => (
+                                        <FormItem className="col-span-1">
+                                            <FormLabel required>Paper Type</FormLabel>
+                                            <FormControl>
+                                                <Select onValueChange={field.onChange} value={field.value} >
+                                                    <FormControl>
+                                                        <SelectTrigger variant='ringShadow'>
+                                                            <SelectValue />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        {PAPER_TYPE_OPTIONS.map((option) => (
+                                                            <SelectItem
+                                                                key={option.value}
+                                                                value={option.value}
+                                                            >
+                                                                {option.label}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                <FormField
+                                    control={form.control}
+                                    name="age_group"
+                                    render={({ field }) => (
+                                        <FormItem className="col-span-1">
+                                            <FormLabel required>Age Group</FormLabel>
+                                            <FormControl>
+                                                <Select onValueChange={field.onChange} value={field.value} >
+                                                    <FormControl>
+                                                        <SelectTrigger variant='ringShadow'>
+                                                            <SelectValue />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        {AGE_GROUP_OPTIONS.map((option) => (
+                                                            <SelectItem
+                                                                key={option.value}
+                                                                value={option.value}
+                                                            >
+                                                                {option.label}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
                                             </FormControl>
                                             <FormMessage />
                                         </FormItem>

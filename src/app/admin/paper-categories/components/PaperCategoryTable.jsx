@@ -11,6 +11,7 @@ import { Info, Pencil } from 'lucide-react'
 import RowDetailsModal from '@/components/common/RowDetailsModal'
 import CatLoader from '@/components/loaders/CatLoader'
 import { getAllPaperCategories } from '@/services/paperCategories.services'
+import { AGE_GROUP_OPTIONS, PAPER_TYPE_OPTIONS } from '@/utils/constants/common-constants';
 
 const PaperCategoryTable = ({ setSelectedPaperCategory, setIsPaperCategoryEdit, setShowPaperCategoryForm }) => {
 
@@ -45,6 +46,20 @@ const PaperCategoryTable = ({ setSelectedPaperCategory, setIsPaperCategoryEdit, 
     {
       header: "Description",
       accessorKey: "paper_category_description",
+    },
+    {
+      header: "Paper Type",
+      accessorKey: "paper_type",
+      cell: ({ cell }) => (
+        <div className="">{PAPER_TYPE_OPTIONS.find((option) => option.value === cell.getValue())?.label}</div>
+      ),
+    },
+    {
+      header: "Age Group",
+      accessorKey: "age_group",
+      cell: ({ cell }) => (
+        <div className="">{AGE_GROUP_OPTIONS.find((option) => option.value === cell.getValue())?.label}</div>
+      ),
     },
     {
       header: "Status",

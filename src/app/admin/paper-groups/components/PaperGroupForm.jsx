@@ -26,6 +26,8 @@ const defaultValues = {
     paper_group_description: '',
     price: 0,
     paper_category_id: '',
+    subject_id: '',
+    topics: [],
     status: 'active',
     paper_group_image_path: '',
 }
@@ -35,11 +37,13 @@ const schema = yup.object().shape({
     paper_group_description: yup.string().notRequired(),
     price: yup.number().min(0, "Price must be greater than 0").notRequired("Price is required"),
     paper_category_id: yup.string().required("Paper Category is required"),
+    subject_id: yup.string().required("Subject is required"),
+    topics: yup.array().of(yup.string()).notRequired(),
     status: yup.string().notRequired(),
     paper_group_image_path: yup.mixed().notRequired(),
 })
 
-const PaperGroupForm = ({ isOpen, onHide, isEdit, paperCategoriesLoading, selectedData, paperCategoriesOptions }) => {
+const PaperGroupForm = ({ isOpen, onHide, isEdit, selectedData, paperCategoriesOptions, subjectOptions, topicOptions, optionsLoading }) => {
 
     const queryClient = useQueryClient();
 
@@ -166,7 +170,47 @@ const PaperGroupForm = ({ isOpen, onHide, isEdit, paperCategoriesLoading, select
                                                     placeholder=""
                                                     value={paperCategoriesOptions ? paperCategoriesOptions.find((option) => option.value === field.value) : null}
                                                     onChange={(e) => field.onChange(e.value)}
-                                                    isLoading={paperCategoriesLoading}
+                                                    isLoading={optionsLoading}
+                                                />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                <FormField
+                                    control={form.control}
+                                    name="subject_id"
+                                    render={({ field }) => (
+                                        <FormItem className="col-span-1">
+                                            <FormLabel required>Subject</FormLabel>
+                                            <FormControl>
+                                                <ReactSelect
+                                                    options={subjectOptions}
+                                                    placeholder=""
+                                                    value={subjectOptions ? subjectOptions.find((option) => option.value === field.value) : null}
+                                                    onChange={(e) => field.onChange(e.value)}
+                                                    isLoading={optionsLoading}
+                                                />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+
+                                <FormField
+                                    control={form.control}
+                                    name="topics"
+                                    render={({ field }) => (
+                                        <FormItem className="col-span-1">
+                                            <FormLabel required>Topics</FormLabel>
+                                            <FormControl>
+                                                <ReactSelect
+                                                    options={topicOptions}
+                                                    placeholder=""
+                                                    value={topicOptions ? topicOptions.find((option) => option.value === field.value) : null}
+                                                    onChange={(e) => field.onChange(e.value)}
+                                                    isLoading={optionsLoading}
                                                 />
                                             </FormControl>
                                             <FormMessage />

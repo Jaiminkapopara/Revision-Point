@@ -1,6 +1,6 @@
 "use client"
 
-import { getActivePaperCategories } from '@/services/paperCategories.services'
+import { getActivePaperCategories, getPaperCategoryByPaperType } from '@/services/paperCategories.services'
 import Link from 'next/link'
 import React, { useEffect, useMemo } from 'react'
 import { QUERY_KEYS as PAPER_CATEGORIES_QUERY_KEYS } from '@/app/admin/paper-categories/utils/constants'
@@ -20,6 +20,7 @@ import { getActivePaperGroups } from '@/services/paperGroups.services'
 import { cn } from '@/lib/utils'
 import { useRouter } from 'next/navigation'
 import { Loader } from "lucide-react";
+import { PAPEER_TYPES_OBJECT } from '@/utils/constants/common-constants'
 
 const ListItem = React.forwardRef(({ className, title, children, ...props }, ref) => {
   return (
@@ -48,8 +49,8 @@ const SubNavbar = () => {
   const router = useRouter()
 
   const { data: activePaperCategories, isLoading: activePaperCategoriesLoading, error: activePaperCategoriesError } = useQuery({
-    queryKey: PAPER_CATEGORIES_QUERY_KEYS.ACTIVE_PAPER_CATEGORIES,
-    queryFn: getActivePaperCategories
+    queryKey: PAPER_CATEGORIES_QUERY_KEYS.PAPER_CATEGORY_BY_PAPER_TYPE(PAPEER_TYPES_OBJECT.past_paper),
+    queryFn: () => getPaperCategoryByPaperType({ paperType: PAPEER_TYPES_OBJECT.past_paper })
   })
 
   const { data: paperGroups, isLoading: paperGroupLoading, error: paperGroupError } = useQuery({
