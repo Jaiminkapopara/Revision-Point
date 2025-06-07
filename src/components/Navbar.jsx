@@ -87,7 +87,7 @@ const Navbar = () => {
         <div className="items-center gap-4 px-8 w-full justify-start text-md text-muted-foreground xl:flex hidden">
           <Link href="/" className="hover:text-blue-primary">Home</Link>
           <Link href="/" className="hover:text-blue-primary">Exam Papers</Link>
-          <Link href="/" className="hover:text-blue-primary">Mock Papers</Link>
+          <Link href="/mock-papers" className="hover:text-blue-primary">Mock Papers</Link>
           <Link href="/" className="hover:text-blue-primary">Tutions</Link>
           <Link href="/" className="hover:text-blue-primary">Assessments</Link>
           <Link href="/" className="hover:text-blue-primary">Schools</Link>

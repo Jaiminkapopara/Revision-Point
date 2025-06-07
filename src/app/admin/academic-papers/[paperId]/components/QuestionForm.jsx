@@ -59,7 +59,8 @@ const schema = z.object({
   solutionImage: z.custom(),
   topics: z.array(z.string()).min(1, "At least one topic is required"),
   timeLimit: z.number().min(0).min(1, "Time Limit is required"),
-  questionLevel: z.string().min(1, "question level is required")
+  questionLevel: z.string().min(1, "question level is required"),
+  marks: z.string().min(0).min(1, "Marks is required")
 })
 
 const defaultValues = {
@@ -75,6 +76,7 @@ const defaultValues = {
   topics: [],
   timeLimit: 10,
   questionLevel: "moderate",
+  marks: 0,
   status: 'active'
 }
 
@@ -744,7 +746,7 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, ed
                   <CardHeader>
                     <CardTitle>Difficulty Level</CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="flex flex-col gap-4">
                     <FormField
                       control={form.control}
                       name="questionLevel"
@@ -769,6 +771,20 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, ed
                                 ))}
                               </SelectContent>
                             </Select>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="marks"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel required>Marks</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Enter marks here..." {...field} type="number" min="0" max="10" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>

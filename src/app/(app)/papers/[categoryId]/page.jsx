@@ -73,11 +73,9 @@ export default function Page() {
 
   const handleBuyWithCoins = (data) => {
     purchasePaperGroupByCoinMutation.mutate({ body: { paper_group_id: data.paper_group_id } })
-    // setPurchaseModalOpen(true)
   }
 
   const handleBuyWithPayment = () => {
-    // setPurchaseModalOpen(true)
   }
 
   if (!currentCategory) return <div className="flex items-center justify-center">
@@ -92,6 +90,7 @@ export default function Page() {
         isOpen={purchaseModalOpen}
         onClose={() => setPurchaseModalOpen(false)}
         paperGroup={selectedPaperGroup}
+        isLoading={purchasePaperGroupByCoinMutation.isPending}
         userCoins={user?.coins}
         onBuyWithCoins={handleBuyWithCoins}
         onBuyWithPayment={handleBuyWithPayment}

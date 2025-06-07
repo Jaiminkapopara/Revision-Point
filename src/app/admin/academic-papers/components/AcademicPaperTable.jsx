@@ -146,6 +146,10 @@ const AcademicPaperTable = ({ setSelectedPaper, setIsPaperEdit, setShowPaperForm
       accessorKey: "is_premium",
     },
     {
+      header: "Price",
+      accessorKey: "price",
+    },
+    {
       header: "Status",
       accessorKey: "status",
       cell: ({ cell }) => (

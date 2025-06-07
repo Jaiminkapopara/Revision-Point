@@ -86,7 +86,8 @@ const QuestionCard = ({
     onEditQuestion,
     onBack,
     topicOptions,
-    showEdit = false
+    showEdit = false,
+    onAnswerSubmit,
 }) => {
 
     const [activeTab, setActiveTab] = useState("question");
@@ -139,6 +140,22 @@ const QuestionCard = ({
         },
         onError: (error) => {
             toastError(`Error removing bookmarked question`, error);
+        }
+    })
+
+    // on first page show some instructions and give start button
+    // on start button click start timer for full paper and for question, generate attempt id and pass to question
+    // on submit send attemp id, question id, answer, duration, marks, paper_id 
+    // and show next question or final result
+
+    // TODO: add mutation for submit the answer && duration need to set
+    const submitAnswerMutation = useMutation({
+        mutationFn: () => { },
+        onSuccess: () => {
+            toastSuccess("Answer submitted successfully");
+        },
+        onError: (error) => {
+            toastError(`Error submitting answer`, error);
         }
     })
 
@@ -300,6 +317,53 @@ const QuestionCard = ({
         }
     };
 
+    const handleAnswerSubmit = (formData) => {
+        if (data?.questionType?.toLowerCase() === "mcq") {
+            const correctOption = data?.options?.find(
+                (option) => option.is_correct === 1
+            );
+
+            if (!correctOption) {
+                console.error("No correct option found!");
+                onAnswerSubmit(formData, data)
+                return;
+            }
+
+            if (!formData.option_id) {
+                console.error("No option selected!");
+                onAnswerSubmit(formData, data)
+                return;
+            }
+
+            if (formData.option_id === correctOption.option_id) {
+                submitAnswerMutation.mutate({ questionId: data?.questionId, body: { option_id: formData.option_id, is_correct: 1 } });
+            } else {
+                submitAnswerMutation.mutate({ questionId: data?.questionId, body: { option_id: formData.option_id, is_correct: 0 } });
+            }
+        }
+
+        // Enhanced check with fuzzy match
+        if (data?.questionType?.toLowerCase() === "fill_in_blank") {
+
+            data?.blanks?.forEach((blank) => {
+                const currentBlank = formData.blanks.find(
+                    (userFill) =>
+                        Number(userFill.sequence_number) === blank.sequence_number
+                );
+
+                const correct = blank.answer_text?.trim().toLowerCase();
+                const input = currentBlank?.answer_text?.trim().toLowerCase();
+
+                const distance = levenshteinDistance(correct, input || "");
+                const maxAllowedDistance = Math.ceil(correct.length * 0.2); // allow 25% mismatch
+
+                submitAnswerMutation.mutate({ questionId: data?.questionId, body: { blank: currentBlank?.answer_text, is_correct: (!input || distance > maxAllowedDistance) ? 0 : 1 } });
+            });
+        }
+
+        onAnswerSubmit(formData, data);
+    };
+
     // Calculate timer progress percentage
     const timerProgress = (timeRemaining / data?.timeLimit) * 100;
 
@@ -346,27 +410,38 @@ const QuestionCard = ({
                                 </Badge>
                             )}
 
+                            {/* marks */}
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className={"flex items-center gap-1 bg-blue-primary/10 text-blue-primary"}
+                            >
+                                <span className="text-sm font-medium">
+                                    {data?.marks} Marks
+                                </span>
+                            </Button>
+
                             {/* timer */}
-                                <Tooltip content="Timer">
-                                        <div className="flex gap-0 justify-center items-center">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                className={cn(
-                                                    "flex items-center gap-1",
-                                                    timerRunning && "text-primary animate-pulse"
-                                                )}
-                                                onClick={handleTimerToggle}
-                                                disabled={isPreview}
-                                            >
-                                                <Clock className="h-4 w-4" />
-                                                <span className="sr-only">Timer</span>
-                                                <span className="text-sm font-medium">
-                                                    {formatTime(timeRemaining)}
-                                                </span>
-                                            </Button>
-                                        </div>
-                                    </Tooltip>
+                            <Tooltip content="Timer">
+                                <div className="flex gap-0 justify-center items-center">
+                                    <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className={cn(
+                                            "flex items-center gap-1",
+                                            timerRunning && "text-primary animate-pulse"
+                                        )}
+                                        onClick={handleTimerToggle}
+                                        disabled={isPreview}
+                                    >
+                                        <Clock className="h-4 w-4" />
+                                        <span className="sr-only">Timer</span>
+                                        <span className="text-sm font-medium">
+                                            {formatTime(timeRemaining)}
+                                        </span>
+                                    </Button>
+                                </div>
+                            </Tooltip>
 
                             {/* question level */}
                             <Tooltip content="Question Level">
@@ -503,7 +578,7 @@ const QuestionCard = ({
 
                             <Form {...form}>
                                 <form
-                                    onSubmit={form.handleSubmit(handleFormSubmit)}
+                                    onSubmit={form.handleSubmit(onAnswerSubmit ? handleAnswerSubmit : handleFormSubmit)}
                                     className="space-y-2"
                                 >
                                     {/* Options */}

@@ -28,7 +28,10 @@ const PaperCard = ({
     allData,
     onBuyClick = () => { },
     onAddToCartClick = () => { },
-    isPurchased
+    isPurchased,
+    showBuyButton = true,
+    showPrice = true,
+    paperType = "paper"
 }) => {
 
     const colorVariants = {
@@ -147,7 +150,7 @@ const PaperCard = ({
                 </div>
             )} */}
 
-            <div className="">
+            {showPrice && <div className="">
                 {originalPrice && (
                     <div className="line-through text-red-500 dark:text-red-400 text-xl">
                         {currency} {originalPrice}
@@ -156,14 +159,14 @@ const PaperCard = ({
                 <div className="text-3xl font-bold text-navy-700 dark:text-white">
                     {Number(currentPrice) ? <>{currency} {currentPrice}</> : "Free"}
                 </div>
-            </div>
+            </div>}
 
             <div className="flex flex-row gap-4 w-full">
-                {(Number(currentPrice) && !isPurchased) ? <Button className={cn("rounded-full py-6 flex-1", colors.button)} onClick={() => onBuyClick(allData)}>
+                {showBuyButton && (Number(currentPrice) && !isPurchased) ? <Button className={cn("rounded-full py-6 flex-1", colors.button)} onClick={() => onBuyClick(allData)}>
                     Buy Now
                 </Button> : ""}
 
-                <Link href={`/papers/${categoryId}/${groupId}`} className="flex-1 flex">
+                <Link href={`/${paperType}/${categoryId}/${groupId}`} className="flex-1 flex">
                     <Button
                         variant="outline"
                         className={cn("rounded-full py-6 flex-1 bg-transparent hover:bg-transparent", colors.border)}

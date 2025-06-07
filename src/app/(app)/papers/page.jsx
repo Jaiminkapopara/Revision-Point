@@ -1,6 +1,6 @@
 "use client"
 
-import { getActivePaperCategories } from "@/services/paperCategories.services"
+import { getActivePaperCategories, getPaperCategoryByPaperType } from "@/services/paperCategories.services"
 import { getActivePaperGroups, purchasePaperGroupByCoin } from "@/services/paperGroups.services"
 import { toastError, toastSuccess } from "@/utils/toast.utils"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -14,6 +14,7 @@ import { useUser } from "@/contexts/UserProvider"
 import { QUERY_KEYS } from "@/utils/constants/query-keys"
 import { PurchaseModal } from "@/components/PurchaseModal"
 import { convertPriceToCoins } from "@/utils/price-to-coin-converter"
+import { PAPEER_TYPES_OBJECT } from "@/utils/constants/common-constants"
 
 export default function Page() {
 
@@ -26,8 +27,8 @@ export default function Page() {
 
 
   const { data: activePaperCategories, isLoading: activePaperCategoriesLoading, error: activePaperCategoriesError } = useQuery({
-    queryKey: PAPER_CATEGORIES_QUERY_KEYS.ACTIVE_PAPER_CATEGORIES,
-    queryFn: getActivePaperCategories,
+    queryKey: PAPER_CATEGORIES_QUERY_KEYS.PAPER_CATEGORY_BY_PAPER_TYPE(PAPEER_TYPES_OBJECT.past_paper),
+    queryFn: () => getPaperCategoryByPaperType(PAPEER_TYPES_OBJECT.past_paper),
     select: data => data.data.result
   })
 
@@ -87,6 +88,7 @@ export default function Page() {
         isOpen={purchaseModalOpen}
         onClose={() => setPurchaseModalOpen(false)}
         paperGroup={selectedPaperGroup}
+        isLoading={purchasePaperGroupByCoinMutation.isPending}
         userCoins={user?.coins}
         onBuyWithCoins={handleBuyWithCoins}
         onBuyWithPayment={handleBuyWithPayment}

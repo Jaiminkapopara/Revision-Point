@@ -12,7 +12,7 @@ import { getActiveAcademicPapers, getActiveAcademicPapersByGroupId } from "@/ser
 import { Button } from "@/components/ui/button"
 import { flexRender, getCoreRowModel, getFacetedRowModel, getFacetedUniqueValues, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { BookmarkIcon, BookOpen, CalendarDays, ChevronDown, ChevronUp, Download, Loader, Lock, LockOpen, Medal, NotebookPen, Sparkles, Star, Timer, Trophy } from "lucide-react"
+import { BookmarkIcon, BookOpen, CalendarDays, ChevronDown, ChevronUp, Download, Loader, Lock, LockOpen, Medal, NotebookPen, School, Sparkles, Star, Timer, Trophy } from "lucide-react"
 import CatLoader from "@/components/loaders/CatLoader"
 import { cn } from "@/lib/utils"
 import Image from "next/image"
@@ -139,7 +139,7 @@ export default function Page() {
       enableSorting: false
     },
     {
-      header: <div className="flex items-center gap-2"><BookOpen size={18} />School</div>,
+      header: <div className="flex items-center gap-2"><School size={18} />School</div>,
       accessorKey: "school_id",
       cell: ({ cell }) => (
         <div className="flex items-center gap-2 min-w-40">{cell.row.original.school_name}</div>

@@ -13,12 +13,14 @@ export function PurchaseModal({
     isOpen,
     onClose,
     paperGroup,
+    academicPaper,
+    isLoading,
     userCoins,
     onBuyWithCoins,
     onBuyWithPayment,
 }) {
 
-    const hasEnoughCoins = userCoins >= paperGroup?.coin_cost || false
+    const hasEnoughCoins = userCoins >= paperGroup?.coin_cost || userCoins >= academicPaper?.coin_cost || false
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose} >
@@ -30,21 +32,21 @@ export function PurchaseModal({
                 <div className="w-full h-full">
                     <div className="space-y-6">
                         <div className="space-y-2">
-                            <p className="text-base font-medium text-primary">{paperGroup?.paper_group_title}</p>
-                            <p className="text-sm text-muted-foreground">{paperGroup?.paper_group_description}</p>
+                            <p className="text-base font-medium text-primary">{paperGroup?.paper_group_title || academicPaper?.paper_title}</p>
+                            <p className="text-sm text-muted-foreground">{paperGroup?.paper_group_description || academicPaper?.paper_description}</p>
                         </div>
 
 
                         <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-sm">
                             <div className="flex items-center justify-between">
                                 <span className="text-sm font-medium text-muted-foreground">Price</span>
-                                <span className="text-lg font-bold">${paperGroup?.price}</span>
+                                <span className="text-lg font-bold">${paperGroup?.price || academicPaper?.price}</span>
                             </div>
                             <div className="flex items-center justify-between">
                                 <span className="text-sm font-medium text-muted-foreground">Coin Cost</span>
                                 <div className="flex items-center gap-1.5">
                                     <Coins className="h-4 w-4 text-amber-500" />
-                                    <span className="text-lg font-bold">{paperGroup?.coin_cost}</span>
+                                    <span className="text-lg font-bold">{paperGroup?.coin_cost || academicPaper?.coin_cost}</span>
                                 </div>
                             </div>
                             <div className="flex items-center justify-between">
@@ -69,14 +71,14 @@ export function PurchaseModal({
                                 <div className="mb-4 space-y-1">
                                     <div className="flex items-center justify-between text-sm">
                                         <span>Required</span>
-                                        <span className="font-medium">{paperGroup?.coin_cost} coins</span>
+                                        <span className="font-medium">{paperGroup?.coin_cost || academicPaper?.coin_cost} coins</span>
                                     </div>
                                     <div className="flex items-center justify-between text-sm">
                                         <span>Your balance</span>
                                         <span className="font-medium">{userCoins} coins</span>
                                     </div>
                                     <Progress
-                                        value={(userCoins / paperGroup?.coin_cost) * 100}
+                                        value={(userCoins / (paperGroup?.coin_cost || academicPaper?.coin_cost)) * 100}
                                         max={100}
                                         className="h-2 bg-amber-100"
                                         indicatorClassName={hasEnoughCoins ? "bg-amber-500" : "bg-red-500"}
@@ -86,7 +88,8 @@ export function PurchaseModal({
                                 <Button
                                     className="w-full bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-500 dark:hover:bg-amber-600 cursor-pointer relative"
                                     disabled={!hasEnoughCoins}
-                                    onClick={() => onBuyWithCoins(paperGroup)}
+                                    onClick={() => onBuyWithCoins(paperGroup || academicPaper)}
+                                    isLoading={isLoading}
                                 >
                                     Buy with Coins
                                     <ArrowRight className="ml-2 h-4 w-4" />
@@ -105,21 +108,22 @@ export function PurchaseModal({
                                 <div className="mb-4 space-y-1">
                                     <div className="flex items-center justify-between text-sm">
                                         <span>Amount</span>
-                                        <span className="font-medium">${paperGroup?.price}</span>
+                                        <span className="font-medium">${paperGroup?.price || academicPaper?.price}</span>
                                     </div>
                                     <div className="flex items-center justify-between text-sm">
                                         <span>Payment processor</span>
                                         {/* <Badge variant="outline" className="bg-card">
                                             Secure Payment
-                                        </Badge> */}
+                                        </Badge>selectedPaperGroup  */}
                                     </div>
                                 </div>
 
                                 <Button
                                     className="w-full bg-blue-500 text-white hover:bg-blue-600 dark:bg-blue-700 dark:hover:bg-blue-800 cursor-pointer relative"
-                                    onClick={() => onBuyWithPayment(paperGroup)}
+                                    onClick={() => onBuyWithPayment(paperGroup || academicPaper)}
+                                    isLoading={isLoading}
                                 >
-                                    <span>Pay ${paperGroup?.price}</span>
+                                    <span>Pay ${paperGroup?.price || academicPaper?.price}</span>
                                     <ArrowRight className="ml-2 h-4 w-4" />
                                 </Button>
                             </div>
@@ -129,7 +133,7 @@ export function PurchaseModal({
                             <div className="flex items-start gap-2">
                                 <Info className="mt-0.5 h-4 w-4 text-blue-500" />
                                 <div>
-                                    <p>You'll get access to all papers in this group after purchase.</p>
+                                    <p>You'll get access to paper after purchase.</p>
                                     <p className="mt-1">Coins are non-refundable.</p>
                                 </div>
                             </div>

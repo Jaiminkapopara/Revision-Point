@@ -70,3 +70,21 @@ export const deleteAcademicPaper = async (data) => {
         throw handleApiError(error);
     }
 }
+
+export const purchaseAcademicPaperByCoin = async (data) => {
+    try {
+        const response = await api.post(`/academic-papers/purchase/coin`, data.body)
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}
+
+export const getUserAcademicPaperAccessByPaperId = async (data) => {
+    try {
+        const response = await api.get(`/academic-paper-access/${data.paperId}/user`);
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}

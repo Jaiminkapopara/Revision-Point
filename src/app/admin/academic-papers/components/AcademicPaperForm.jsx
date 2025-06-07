@@ -33,6 +33,7 @@ const schema = yup.object().shape({
   paper_image_path: yup.mixed().notRequired(),
   is_premium: yup.number().required("Is Premium is required"),
   topics: yup.array().of(yup.string()).notRequired(),
+  price: yup.number().min(0, "Price must be greater than 0").notRequired("Price is required"),
   status: yup.string().notRequired(),
   paper_group_id: yup.string().required("Paper Group is required")
 })
@@ -49,6 +50,7 @@ const defaultValues = {
   paper_image_path: '',
   is_premium: 1,
   topics: [],
+  price: 0,
   status: 'active',
   paper_group_id: null
 }
@@ -346,6 +348,21 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
 
                 <FormField
                   control={form.control}
+                  name="price"
+                  render={({ field }) => (
+                    <FormItem className="col-span-1">
+                      <FormLabel>Paper Price</FormLabel>
+                      <FormControl>
+                        <Input variant='ringShadow' {...field} type="number" />
+                      </FormControl>
+                      <FormDescription>** If paper category is type of "Assessment" & "Mock"</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
                   name="topics"
                   render={({ field }) => (
                     <FormItem className="col-span-2">
@@ -360,7 +377,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                           isDisabled={isOptionsLoading}
                         />
                       </FormControl>
-                      <FormDescription>** Select if paper category is type of mock</FormDescription>
+                      <FormDescription>** Select if paper category is type of "Assessment"</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
