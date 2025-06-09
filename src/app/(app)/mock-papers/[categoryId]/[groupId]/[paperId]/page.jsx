@@ -1,13 +1,13 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
-import { useParams } from "next/navigation"
+import { useMutation, useQuery } from "@tanstack/react-query"
+import { useParams, usePathname, useRouter } from "next/navigation"
 import { getActiveQuestionsByPaperId, getAllQuestionsWithDetailsByPaperId } from "@/services/questions.services"
 import { QUERY_KEYS as QUESTIONS_QUERY_KEYS } from "@/app/admin/academic-papers/[paperId]/utils/constants"
 import { QUERY_KEYS as TOPIC_QUERY_KEYS } from "@/app/admin/topics/utils/constants"
 import { QUERY_KEYS as PAPER_QUERY_KEYS } from "@/app/admin/academic-papers/utils/constants"
-import { useEffect, useMemo, useState } from "react"
-import { toastError } from "@/utils/toast.utils"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { toastError, toastSuccess } from "@/utils/toast.utils"
 import CatLoader from "@/components/loaders/CatLoader"
 import QuestionCard from "@/components/QuestionCard"
 import { getAllQuestionTopics } from "@/services/questionTopics.services"
@@ -19,13 +19,19 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button"
 import { useUser } from "@/contexts/UserProvider"
 import QuizeStartPage from "./components/QuizeStartPage"
+import { createPaperAttempt } from "@/services/userPaperAttempts.services"
+import { createUserQuestionAnswer } from "@/services/userQuestionAnswers.services"
 
 export default function Page() {
 
   const { user } = useUser()
   const { paperId, groupId } = useParams()
+  const router = useRouter();
+  const pathname = usePathname()
+  const startTimeRef = useRef(null);
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(-1)
+  const [attemptId, setAttemptId] = useState(null)
 
   const { data: userAccess, isLoading: userAccessLoading, error: userAccessError } = useQuery({
     queryKey: PAPER_QUERY_KEYS.ACADEMIC_PAPER_ACCESS(paperId),
@@ -69,6 +75,12 @@ export default function Page() {
     }
   }, [userAccessError, questionsError, paperError, topicsError])
 
+  useEffect(() => {
+    if (currentQuestionIndex >= 0) {
+      startTimeRef.current = Date.now();
+    }
+  }, [currentQuestionIndex]);
+
   const topicOptions = useMemo(() => {
     if (topics) {
       return topics.map((option) => {
@@ -79,26 +91,70 @@ export default function Page() {
     }
   }, [topics])
 
-  // TODO: on final question submition show result modal & also need to group one time submited questions
-  const onAnswerSubmit = (formData, data) => {
-    if (currentQuestionIndex < questions?.length - 1) {
-      setCurrentQuestionIndex(currentQuestionIndex + 1)
+  const createPaperAttemptMutation = useMutation({
+    mutationFn: createPaperAttempt,
+    onSuccess: (data, variables) => {
+      console.log(data, variables)
+      setAttemptId(data.data.result.attempt_id)
+      if (questions?.length > 0) {
+        setCurrentQuestionIndex(0)
+      }
+    },
+    onError: (error) => {
+      toastError("Error attempting paper", error)
     }
+  })
+
+  const createUserQuestionAnswerMutation = useMutation({
+    mutationFn: createUserQuestionAnswer,
+    onSuccess: () => {
+      toastSuccess("Question answer submitted successfully")
+      if (currentQuestionIndex < questions?.length - 1) {
+        setCurrentQuestionIndex(currentQuestionIndex + 1)
+      } else {
+        router.push(`${pathname}/${attemptId}`)
+      }
+    },
+    onError: (error) => {
+      toastError("Error creating user question answer", error)
+    },
+    onSettled: () => {
+      startTimeRef.current = Date.now();
+    }
+  })
+
+  const onAnswerSubmit = (formData, data) => {
+    // attempt_id, question_id, option_id, fill_in_blank_answer, is_correct, time_taken
+    const timeSpent = Math.floor((Date.now() - startTimeRef.current) / 1000); // in seconds
+
+    createUserQuestionAnswerMutation.mutate({ body: { attempt_id: attemptId, question_id: data.questionId, option_id: formData.option_id || null, fill_in_blank_answer: formData.fill_in_blank_answer, is_correct: formData.is_correct, time_taken: timeSpent } })
   }
+
+  const handleQuizStart = (data) => {
+    if (userAccess?.paper_id !== paperId) {
+      toastError("You are not authorized to attempt this paper")
+      return
+    }
+    createPaperAttemptMutation.mutate({ paperId: paperId })
+  }
+
+  console.log("attemptId", attemptId)
+  console.log("currentQuestionIndex", currentQuestionIndex)
+  console.log("startTimeRef.current", startTimeRef.current)
 
   return (
     <div className="max-w-7xl mx-auto flex gap-4 flex-col-reverse lg:flex-row justify-center items-center lg:items-start w-full p-4">
       {currentQuestionIndex >= 0 ? <>
         {(questionsLoading || topicsLoading || userAccessLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
-          <div className="space-y-2 flex flex-col justify-center items-center">
+          <div className="space-y-2 flex flex-col justify-center items-center w-full max-w-3xl lg:w-3xl">
             <div className="flex flex-col gap-2 text-4xl font-bold text-blue-primary">{currentQuestionIndex + 1}/{questions?.length}</div>
-            {questions?.length > 0 ? <QuestionCard key={questions[currentQuestionIndex].questionId} data={questions[currentQuestionIndex]} topicOptions={topicOptions} hasSubscription={userAccess?.paper_id !== paperId} onAnswerSubmit={onAnswerSubmit} /> : <div className="flex justify-center items-center flex-1">No questions found</div>}
+            {questions?.length > 0 ? <QuestionCard key={questions[currentQuestionIndex].questionId} data={questions[currentQuestionIndex]} topicOptions={topicOptions} hasSubscription={userAccess?.paper_id === paperId} isQuizMode={true} onAnswerSubmit={onAnswerSubmit} /> : <div className="flex justify-center items-center flex-1">No questions found</div>}
           </div>}
-        <div className='lg:sticky lg:top-6 flex-1 w-full flex justify-center '>
+        <div className='lg:sticky lg:top-6 flex-1 w-full flex justify-center'>
           {paperLoading ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <PaperDetailsCard data={paper} />}
         </div>
       </> : <div className="flex justify-center items-center flex-1">
-        <QuizeStartPage quizData={{...paper, total_questions: questions?.length}} />
+        <QuizeStartPage quizData={{ ...paper, total_questions: questions?.length }} onQuizStart={handleQuizStart} paperIsLoading={questionsLoading || paperLoading} />
       </div>}
       <Popover>
         <PopoverTrigger asChild>

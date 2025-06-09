@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { ClockIcon, StarIcon, FileTextIcon, CalendarDays, Medal, Timer, Star, Download } from "lucide-react";
 import { Chip } from "./ui/chip";
 import DownloadButton from "./common/DownloadButton";
+import { cn } from "@/lib/utils";
 
-export default function PaperDetailsCard({ data }) {
+export default function PaperDetailsCard({ data, className }) {
     return (
-        <Card className="w-full max-w-3xl rounded-2xl shadow-md border p-4 bg-muted/30">
+        <Card className={cn("w-full max-w-3xl rounded-2xl shadow-md border p-4 bg-muted/30", className)}>
             <CardHeader>
                 <div className="flex flex-col gap-2">
                     <h2 className="text-xl font-bold leading-tight text-blue-primary">{data?.paper_title}</h2>
@@ -29,10 +30,10 @@ export default function PaperDetailsCard({ data }) {
                     <span>Marks: <strong>{data?.total_marks}</strong></span>
                 </div>
 
-                <div className="flex items-center gap-2">
+                {data?.paper_year && <div className="flex items-center gap-2">
                     <Chip className='gap-1 p-1' variant='light' color='blue' radius='pill' border='none'><CalendarDays size={16} /></Chip>
                     <span>Year: <strong>{data?.paper_year}</strong></span>
-                </div>
+                </div>}
 
                 <div className="flex items-center gap-2">
                     <Chip className='gap-1 p-1' variant='light' color='yellow' radius='pill' border='none'><Medal size={16} /></Chip>

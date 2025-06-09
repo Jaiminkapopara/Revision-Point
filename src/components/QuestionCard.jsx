@@ -88,6 +88,8 @@ const QuestionCard = ({
     topicOptions,
     showEdit = false,
     onAnswerSubmit,
+    isQuizMode = false,
+    isReviewMode = false,
 }) => {
 
     const [activeTab, setActiveTab] = useState("question");
@@ -149,15 +151,6 @@ const QuestionCard = ({
     // and show next question or final result
 
     // TODO: add mutation for submit the answer && duration need to set
-    const submitAnswerMutation = useMutation({
-        mutationFn: () => { },
-        onSuccess: () => {
-            toastSuccess("Answer submitted successfully");
-        },
-        onError: (error) => {
-            toastError(`Error submitting answer`, error);
-        }
-    })
 
     const handleQuestionStatusChange = (status) => {
         updateQuestionStatusMutation.mutate({ questionId: data?.questionId, body: { status: status ? "active" : "inactive" } });
@@ -175,7 +168,7 @@ const QuestionCard = ({
         if (data?.blanks) {
             const blankOptions = data.blanks.map((blank, index) => ({
                 sequence_number: index + 1,
-                answer_text: "",
+                answer_text: isReviewMode ? blank?.answerText : "",
             }));
             form.setValue("blanks", blankOptions);
         }
@@ -257,9 +250,9 @@ const QuestionCard = ({
 
     const showSubmitButton = () => {
         if (
-            form.watch("option_id") ||
+            (form.watch("option_id") ||
             (form.watch("blanks")?.length > 0 &&
-                form.watch("blanks")?.[0]?.answer_text?.length > 0)
+                form.watch("blanks")?.[0]?.answer_text?.length > 0)) && !isReviewMode
         ) {
             return true;
         }
@@ -323,45 +316,39 @@ const QuestionCard = ({
                 (option) => option.is_correct === 1
             );
 
-            if (!correctOption) {
-                console.error("No correct option found!");
-                onAnswerSubmit(formData, data)
-                return;
-            }
+            // if (!correctOption) {
+            //     console.error("No correct option found!");
+            //     return;
+            // }
 
             if (!formData.option_id) {
                 console.error("No option selected!");
-                onAnswerSubmit(formData, data)
+                toastError("Please select an option");
                 return;
             }
 
-            if (formData.option_id === correctOption.option_id) {
-                submitAnswerMutation.mutate({ questionId: data?.questionId, body: { option_id: formData.option_id, is_correct: 1 } });
-            } else {
-                submitAnswerMutation.mutate({ questionId: data?.questionId, body: { option_id: formData.option_id, is_correct: 0 } });
-            }
+            onAnswerSubmit({ ...formData, is_correct: formData.option_id === correctOption?.option_id ? 1 : 0 }, data)
         }
 
+        // INFO: as in mock and assessment we only support one blank
         // Enhanced check with fuzzy match
         if (data?.questionType?.toLowerCase() === "fill_in_blank") {
 
-            data?.blanks?.forEach((blank) => {
-                const currentBlank = formData.blanks.find(
-                    (userFill) =>
-                        Number(userFill.sequence_number) === blank.sequence_number
-                );
+            const currentBlank = formData.blanks.find((userFill) => Number(userFill.sequence_number) === data?.blanks?.[0]?.sequence_number);
 
-                const correct = blank.answer_text?.trim().toLowerCase();
-                const input = currentBlank?.answer_text?.trim().toLowerCase();
+            const correct = data?.blanks?.[0]?.answer_text?.trim().toLowerCase();
+            const input = currentBlank?.answer_text?.trim().toLowerCase();
 
-                const distance = levenshteinDistance(correct, input || "");
-                const maxAllowedDistance = Math.ceil(correct.length * 0.2); // allow 25% mismatch
+            if (!input) {
+                toastError("Please fill the blank");
+                return;
+            }
 
-                submitAnswerMutation.mutate({ questionId: data?.questionId, body: { blank: currentBlank?.answer_text, is_correct: (!input || distance > maxAllowedDistance) ? 0 : 1 } });
-            });
+            const distance = levenshteinDistance(correct, input || "");
+            const maxAllowedDistance = Math.ceil(correct.length * 0.2); // allow 25% mismatch
+
+            onAnswerSubmit({ ...formData, fill_in_blank_answer: currentBlank?.answer_text, is_correct: distance > maxAllowedDistance ? 0 : 1 }, data)
         }
-
-        onAnswerSubmit(formData, data);
     };
 
     // Calculate timer progress percentage
@@ -383,7 +370,7 @@ const QuestionCard = ({
             >
                 <div className="px-6">
                     <div className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <TabsList className="grid w-40 grid-cols-2 rounded-xl">
+                        <TabsList className={cn("grid rounded-xl", isQuizMode ? "grid-cols-1 w-20" : "grid-cols-2 w-40")}>
                             <TabsTrigger
                                 variant="primary"
                                 value="question"
@@ -391,13 +378,13 @@ const QuestionCard = ({
                             >
                                 Question
                             </TabsTrigger>
-                            <TabsTrigger
+                            {!isQuizMode && <TabsTrigger
                                 variant="primary"
                                 value="answer"
                                 className="cursor-pointer"
                             >
                                 Answer
-                            </TabsTrigger>
+                            </TabsTrigger>}
                         </TabsList>
                         <div className="flex items-end space-x-2">
                             {/* premium badge */}
@@ -585,28 +572,6 @@ const QuestionCard = ({
                                     {data?.options?.length > 0 &&
                                         data?.questionType === "mcq" && (
                                             <div className="space-y-2">
-                                                {/* <h3 className="text-md text-muted-foreground">Options:</h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        {data?.options.map((option, index) => (
-                                            <div key={index} className="flex items-start gap-2 relative max-w-lg">
-                                                <span className="text-muted-foreground">{String.fromCharCode(65 + index)})</span>
-                                                {option.format === "text" ? (
-                                                    <span className="text-muted-foreground">{option.text}</span>
-                                                ) : (
-                                                    option.image && (
-                                                        <Image
-                                                            src={(isPreview && option?.image?.[0]) ? URL.createObjectURL(option.image[0]) : option.image || "/placeholder.svg"}
-                                                            alt={`Option ${String.fromCharCode(65 + index)}`}
-                                                            width={200}
-                                                            height={300}
-                                                            unoptimized 
-                                                            className="flex-1 h-auto max-h-40 object-fit rounded-lg shadow-md"
-                                                        />
-                                                    )
-                                                )}
-                                            </div>
-                                        ))}
-                                    </div> */}
                                                 <FormField
                                                     control={form.control}
                                                     name="option_id"
@@ -619,6 +584,7 @@ const QuestionCard = ({
                                                                 <RadioGroup
                                                                     onValueChange={field.onChange}
                                                                     defaultValue={field.value}
+                                                                    value={isReviewMode ? data?.options?.find((option) => option?.is_correct)?.option_id : field.value}
                                                                     className="grid grid-cols-1 md:grid-cols-2 gap-4"
                                                                 >
                                                                     {data?.options.map((option, index) => (
@@ -630,37 +596,40 @@ const QuestionCard = ({
                                                                                 <div className="flex gap-2 justify-center items-center">
                                                                                     <RadioGroupItem
                                                                                         value={option?.option_id}
+                                                                                        disabled={isReviewMode}
                                                                                     />
                                                                                     <span className="text-muted-foreground">
                                                                                         {String.fromCharCode(65 + index)})
                                                                                     </span>
                                                                                 </div>
                                                                             </FormControl>
-                                                                            {option.format === "text" ? (
-                                                                                <span className="text-muted-foreground">
-                                                                                    {option.text}
-                                                                                </span>
-                                                                            ) : (
-                                                                                option.image && (
-                                                                                    <Image
-                                                                                        src={
-                                                                                            isPreview && option?.image?.[0]
-                                                                                                ? URL.createObjectURL(
-                                                                                                    option.image[0]
-                                                                                                )
-                                                                                                : option.image ||
-                                                                                                "/placeholder.svg"
-                                                                                        }
-                                                                                        alt={`Option ${String.fromCharCode(
-                                                                                            65 + index
-                                                                                        )}`}
-                                                                                        width={200}
-                                                                                        height={300}
-                                                                                        unoptimized
-                                                                                        className="flex-1 h-auto max-h-40 object-fit rounded-lg shadow-md"
-                                                                                    />
-                                                                                )
-                                                                            )}
+                                                                            <div className={cn("text-muted-foreground", (data?.option_id === option?.option_id && !data?.is_correct && isReviewMode) && "text-red-700 dark:text-red-400 border-red-500 bg-red-400/25 dark:bg-red-400/15 hover:bg-red-400/35 dark:hover:bg-red-400/20 px-2 py-0.5 rounded", (data?.option_id === option?.option_id && data?.is_correct && isReviewMode) && "text-green-700 dark:text-green-400 border-green-500 bg-green-400/25 dark:bg-green-400/15 hover:bg-green-400/35 dark:hover:bg-green-400/20 px-2 py-0.5 rounded")}>
+                                                                                {option.format === "text" ? (
+                                                                                    <span className="">
+                                                                                        {option.text}
+                                                                                    </span>
+                                                                                ) : (
+                                                                                    option.image && (
+                                                                                        <Image
+                                                                                            src={
+                                                                                                isPreview && option?.image?.[0]
+                                                                                                    ? URL.createObjectURL(
+                                                                                                        option.image[0]
+                                                                                                    )
+                                                                                                    : option.image ||
+                                                                                                    "/placeholder.svg"
+                                                                                            }
+                                                                                            alt={`Option ${String.fromCharCode(
+                                                                                                65 + index
+                                                                                            )}`}
+                                                                                            width={200}
+                                                                                            height={300}
+                                                                                            unoptimized
+                                                                                            className="flex-1 h-auto max-h-40 object-fit rounded-lg shadow-md"
+                                                                                        />
+                                                                                    )
+                                                                                )}
+                                                                            </div>
                                                                         </FormItem>
                                                                     ))}
                                                                 </RadioGroup>
@@ -688,6 +657,7 @@ const QuestionCard = ({
                                                                         placeholder={`Enter ${index + 1
                                                                             } fill in blank`}
                                                                         {...field}
+                                                                        disabled={isReviewMode}
                                                                     />
                                                                 </FormControl>
                                                                 <FormMessage />
@@ -695,6 +665,7 @@ const QuestionCard = ({
                                                         )}
                                                     />
                                                 ))}
+                                                {(isReviewMode && data?.fill_in_blank_answer) && <div className={cn("", data?.is_correct ? "text-green-700 dark:text-green-400 border-green-500 bg-green-400/25 dark:bg-green-400/15 hover:bg-green-400/35 dark:hover:bg-green-400/20 px-2 py-0.5 rounded" : "text-red-700 dark:text-red-400 border-red-500 bg-red-400/25 dark:bg-red-400/15 hover:bg-red-400/35 dark:hover:bg-red-400/20 px-2 py-0.5 rounded")}>{data?.fill_in_blank_answer}</div>}
                                             </div>
                                         )}
 
@@ -711,7 +682,7 @@ const QuestionCard = ({
                     </TabsContent>
 
                     <TabsContent value="answer" className="mt-0 space-y-4">
-                        {isFreePaper || hasSubscription || isPreview ? (
+                        {isFreePaper || hasSubscription || isPreview || isReviewMode ? (
                             <div className="prose dark:prose-invert max-w-none">
                                 <div className={"relative w-full max-w-2lg mx-auto"}>
                                     {/* Show a loading placeholder while the image loads */}
@@ -802,7 +773,7 @@ const QuestionCard = ({
                     </div>
                 )}
             </CardFooter>
-        </Card >
+        </Card>
     );
 };
 
