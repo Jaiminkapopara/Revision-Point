@@ -80,7 +80,7 @@ const defaultValues = {
   status: 'active'
 }
 
-const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, educationBoardOptions, subjectOptions }) => {
+const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, paperType }) => {
 
   const queryClient = useQueryClient();
 
@@ -578,7 +578,7 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, ed
                       </div>
                     ))}
                     {fillFields.length < 6 && (
-                      <Button type="button" variant="outline" onClick={addFillInBlank} className="w-full">
+                      <Button type="button" variant="outline" onClick={addFillInBlank} disabled={fillFields.length >= 1 && paperType !== "past_paper"} className="w-full">
                         <Plus className="mr-2 h-4 w-4" /> Add Fill In Blank
                       </Button>
                     )}

@@ -36,6 +36,15 @@ export const getAcademicPaperById = async (data) => {
     }
 }
 
+export const getPaperTypeByPaperId = async (data) => {
+    try {
+        const response = await api.get(`/academic-papers/paper-type/${data.paperId}`);
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}
+
 export const createAcademicPaper = async (data) => {
     try {
         const response = await api.post(`/academic-papers/`, data.body, {

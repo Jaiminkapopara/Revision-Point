@@ -42,9 +42,10 @@ const layout = ({ children }) => {
                                         <p className="text-muted-foreground text-md">{user?.email}</p>
                                     </div>
                                 </div>
-                                <TabsList className="w-full grid grid-cols-6 rounded-2xl">
+                                <TabsList className="w-full grid grid-cols-7 rounded-2xl">
                                     <TabsTrigger variant="primary" value="dashboard" className="cursor-pointer">Dashboard</TabsTrigger>
                                     <TabsTrigger variant="primary" value="papers" className="cursor-pointer">Papers</TabsTrigger>
+                                    <TabsTrigger variant="primary" value="paper-attempts" className="cursor-pointer">Paper Attempts</TabsTrigger>
                                     <TabsTrigger variant="primary" value="paper-bookmarks" className="cursor-pointer">Paper Bookmarks</TabsTrigger>
                                     <TabsTrigger variant="primary" value="question-bookmarks" className="cursor-pointer">Question Bookmarks</TabsTrigger>
                                     <TabsTrigger variant="primary" value="purchase-history" className="cursor-pointer">Purchase History</TabsTrigger>

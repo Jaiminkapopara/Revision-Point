@@ -14,7 +14,7 @@ import { toastError } from "@/utils/toast.utils"
 import { getAcademicPaperById } from "@/services/academicPapers.services"
 import PaperDetailsCard from "@/components/PaperDetailsCard"
 import CatLoader from "@/components/loaders/CatLoader"
-import { CircleCheckBig, CircleX, Loader, Timer } from "lucide-react"
+import { CircleCheckBig, CircleX, Loader, Timer, TrendingUp } from "lucide-react"
 import QuestionCard from "@/components/QuestionCard"
 import { getAllQuestionTopics } from "@/services/questionTopics.services"
 import { Chip } from "@/components/ui/chip"
@@ -22,6 +22,8 @@ import { Separator } from "@/components/ui/separator"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Tooltip } from "@/components/ui/tremor/tremor-tooltip"
 import { cn } from "@/lib/utils"
+import { Label, Pie, PieChart } from "recharts"
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 
 export default function Page() {
 
@@ -93,7 +95,6 @@ export default function Page() {
       return []
     }
   }, [topics])
-  // time_taken
 
   return (
     <div className="max-w-7xl mx-auto flex gap-4 flex-col-reverse lg:flex-row justify-center items-center lg:items-start w-full p-4">
@@ -118,12 +119,14 @@ export default function Page() {
             <DifficultyWiseAnalytics analytics={analytics?.difficultyWiseGroupedAnalyticsResult} />
           </div>
           <TopicWiseAnalytics analytics={analytics?.topicWiseAnalyticsResult} className="col-span-2"/>
+          <div className="col-span-2 grid grid-cols-2 lg:grid-cols-1 gap-4">
+            <ChartPieDonutText analytics={analytics?.scoredMarksAnalyticsResult?.[0]}/>
+          </div>
         </div>}
       </div>
     </div>
   );
 }
-
 
 const OverAllAnalytics = ({ analytics }) => {
   return (
@@ -198,3 +201,84 @@ const TopicWiseAnalytics = ({ analytics, className }) => {
     </Card>
   )
 }    
+
+export const ChartPieDonutText = ({ analytics }) => {
+
+  const chartConfig = {
+    marks: {
+      label: "Marks",
+    },
+    scored_marks: {
+      label: "Scored Marks",
+      color: "oklch(.723 .219 149.579)",
+    },
+    loss_marks: {
+      label: "Loss Marks",
+      color: "oklch(.637 .237 25.331)",
+    },
+  }
+  
+  const chartData = [
+    { type: "scored_marks", marks: Number(analytics?.scored_marks) || 0, fill: "oklch(.723 .219 149.579)" },
+    { type: "loss_marks", marks: Number(analytics?.total_marks) - Number(analytics?.scored_marks) || 0, fill: "oklch(.637 .237 25.331)" },
+  ]
+
+  return (
+    <Card className="w-full max-w-3xl rounded-2xl shadow-md border p-4 bg-muted/30">
+      <CardHeader>
+        <h2 className="text-xl font-bold leading-tight text-blue-primary">Marks Distribution</h2>
+      </CardHeader>
+      <CardContent className="flex-1 pb-0">
+        <ChartContainer
+          config={chartConfig}
+          className="mx-auto aspect-square max-h-[250px]"
+        >
+          <PieChart>
+            <ChartTooltip
+              cursor={false}
+              content={<ChartTooltipContent hideLabel />}
+              defaultIndex={0}
+            />
+            <Pie
+              data={chartData}
+              dataKey="marks"
+              nameKey="type"
+              innerRadius={60}
+              strokeWidth={5}
+            >
+              <Label
+                content={({ viewBox }) => {
+                  if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                    return (
+                      <text
+                        x={viewBox.cx}
+                        y={viewBox.cy}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                      >
+                        <tspan
+                          x={viewBox.cx}
+                          y={viewBox.cy}
+                          className="fill-foreground text-3xl font-bold"
+                        >
+                          {analytics?.percentage_score} %
+                        </tspan>
+                        <tspan
+                          x={viewBox.cx}
+                          y={(viewBox.cy || 0) + 24}
+                          className="fill-muted-foreground"
+                        >
+                          Marks
+                        </tspan>
+                      </text>
+                    )
+                  }
+                }}
+              />
+            </Pie>
+          </PieChart>
+        </ChartContainer>
+      </CardContent>
+    </Card>
+  )
+}
