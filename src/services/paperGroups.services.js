@@ -18,6 +18,15 @@ export const getActivePaperGroups = async () => {
     }
 }
 
+export const getPaperTypeByGroupId = async (data) => {
+    try {
+        const response = await api.get(`/paper-groups/paper-type/${data.paperGroupId}`);
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}
+
 export const getPaperGroupById = async (data) => {
     try {
         const response = await api.get(`/paper-groups/${data.paperGroupId}`);

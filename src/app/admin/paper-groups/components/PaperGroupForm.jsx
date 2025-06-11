@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { TextareaAutosize } from '@/components/ui/textarea-autosize';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { STATUS_OPTIONS } from '@/utils/constants/common-constants';
+import { PAPEER_TYPES_OBJECT, STATUS_OPTIONS } from '@/utils/constants/common-constants';
 import { QUERY_KEYS } from '../utils/constants';
 import { Button } from '@/components/ui/button';
 import { toastError, toastSuccess } from '@/utils/toast.utils';
@@ -27,7 +27,6 @@ const defaultValues = {
     price: 0,
     paper_category_id: '',
     subject_id: '',
-    topics: [],
     status: 'active',
     paper_group_image_path: '',
 }
@@ -38,7 +37,6 @@ const schema = yup.object().shape({
     price: yup.number().min(0, "Price must be greater than 0").notRequired("Price is required"),
     paper_category_id: yup.string().required("Paper Category is required"),
     subject_id: yup.string().required("Subject is required"),
-    topics: yup.array().of(yup.string()).notRequired(),
     status: yup.string().notRequired(),
     paper_group_image_path: yup.mixed().notRequired(),
 })
@@ -51,6 +49,8 @@ const PaperGroupForm = ({ isOpen, onHide, isEdit, selectedData, paperCategoriesO
         resolver: yupResolver(schema),
         defaultValues: defaultValues,
     });
+
+    const selectedCategory = paperCategoriesOptions?.find((category) => category.value === form.watch("paper_category_id"));
 
     const { data: paperGroup, isLoading: paperGroupLoading, error: paperGroupError } = useQuery({
         queryKey: QUERY_KEYS.PAPER_GROUP_BY_ID(selectedData?.paper_group_id),
@@ -169,7 +169,10 @@ const PaperGroupForm = ({ isOpen, onHide, isEdit, selectedData, paperCategoriesO
                                                     options={paperCategoriesOptions}
                                                     placeholder=""
                                                     value={paperCategoriesOptions ? paperCategoriesOptions.find((option) => option.value === field.value) : null}
-                                                    onChange={(e) => field.onChange(e.value)}
+                                                    onChange={(e) => {
+                                                        field.onChange(e.value);
+                                                        form.setValue("price", 0);
+                                                    }}
                                                     isLoading={optionsLoading}
                                                 />
                                             </FormControl>
@@ -198,27 +201,7 @@ const PaperGroupForm = ({ isOpen, onHide, isEdit, selectedData, paperCategoriesO
                                     )}
                                 />
 
-                                <FormField
-                                    control={form.control}
-                                    name="topics"
-                                    render={({ field }) => (
-                                        <FormItem className="col-span-1">
-                                            <FormLabel required>Topics</FormLabel>
-                                            <FormControl>
-                                                <ReactSelect
-                                                    options={topicOptions}
-                                                    placeholder=""
-                                                    value={topicOptions ? topicOptions.find((option) => option.value === field.value) : null}
-                                                    onChange={(e) => field.onChange(e.value)}
-                                                    isLoading={optionsLoading}
-                                                />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-
-                                <FormField
+                                {selectedCategory?.paper_type === PAPEER_TYPES_OBJECT.past_paper && <FormField
                                     control={form.control}
                                     name="price"
                                     render={({ field }) => (
@@ -230,7 +213,7 @@ const PaperGroupForm = ({ isOpen, onHide, isEdit, selectedData, paperCategoriesO
                                             <FormMessage />
                                         </FormItem>
                                     )}
-                                />
+                                />}
 
                                 <FormField
                                     control={form.control}
@@ -265,7 +248,7 @@ const PaperGroupForm = ({ isOpen, onHide, isEdit, selectedData, paperCategoriesO
                                                         </div>
                                                     </FileInput>
                                                 </FormControl>
-                                                {field.value && field.value.length > 0 && (
+                                                {(field.value && field.value.length > 0) && (
                                                     <FileUploaderContent className="w-fit flex items-center justify-center flex-row gap-2">
                                                         {field.value.map((file, i) => (
                                                             <FileUploaderItem

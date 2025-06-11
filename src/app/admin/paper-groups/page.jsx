@@ -56,7 +56,8 @@ const page = () => {
         if (!activePaperCategories) return []
         return activePaperCategories?.map((category) => ({
             label: category.paper_category_title,
-            value: category.paper_category_id
+            value: category.paper_category_id,
+            paper_type: category.paper_type
         }))
     }, [activePaperCategories])
 
