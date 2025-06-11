@@ -224,7 +224,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                     name="board_id"
                     render={({ field }) => (
                       <FormItem className="col-span-1">
-                        <FormLabel>Education Board</FormLabel>
+                        <FormLabel required>Education Board</FormLabel>
                         <FormControl>
                           <Select onValueChange={field.onChange} value={field.value} >
                             <FormControl>
@@ -254,7 +254,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                     name="school_id"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>School</FormLabel>
+                        <FormLabel required>School</FormLabel>
                         <FormControl>
                           <ReactSelect
                             value={schoolOptions ? schoolOptions.find((option) => field.value === option.value) : null}
@@ -274,7 +274,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                     name="paper_year"
                     render={({ field }) => (
                       <FormItem className="col-span-1">
-                        <FormLabel>Academic Paper Year</FormLabel>
+                        <FormLabel required>Academic Paper Year</FormLabel>
                         <FormControl>
                           <Input variant='ringShadow' {...field} type="number" />
                         </FormControl>
@@ -321,7 +321,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                   name="duration"
                   render={({ field }) => (
                     <FormItem className="col-span-1">
-                      <FormLabel required>Paper Duration</FormLabel>
+                      <FormLabel required>Paper Duration (Seconds)</FormLabel>
                       <FormControl>
                         <Input variant='ringShadow' {...field} type="number" />
                       </FormControl>
@@ -349,7 +349,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                   name="is_premium"
                   render={({ field }) => (
                     <FormItem className="col-span-1">
-                      <FormLabel>Paper Premium</FormLabel>
+                      <FormLabel required>Paper Premium</FormLabel>
                       <FormControl>
                         <Select onValueChange={field.onChange} value={Number(field.value)} >
                           <FormControl>
@@ -382,7 +382,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                     name="price"
                     render={({ field }) => (
                       <FormItem className="col-span-1">
-                        <FormLabel>Paper Price</FormLabel>
+                        <FormLabel required>Paper Price</FormLabel>
                         <FormControl>
                           <Input variant='ringShadow' {...field} type="number" />
                         </FormControl>
@@ -397,7 +397,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                     name="topics"
                     render={({ field }) => (
                       <FormItem className="col-span-2">
-                        <FormLabel>Topics</FormLabel>
+                        <FormLabel required>Topics</FormLabel>
                         <FormControl>
                           <ReactSelect
                             value={topicOptions ? topicOptions.filter((option) => field.value && field.value.includes(option.value)) : []}

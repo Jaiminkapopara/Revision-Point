@@ -21,6 +21,7 @@ import { useUser } from "@/contexts/UserProvider"
 import QuizeStartPage from "./components/QuizeStartPage"
 import { createPaperAttempt } from "@/services/userPaperAttempts.services"
 import { createUserQuestionAnswer } from "@/services/userQuestionAnswers.services"
+import CountdownTimer from "@/components/CountdownTimer"
 
 export default function Page() {
 
@@ -29,6 +30,7 @@ export default function Page() {
   const router = useRouter();
   const pathname = usePathname()
   const startTimeRef = useRef(null);
+  const countDownTimerRef = useRef();
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(-1)
   const [attemptId, setAttemptId] = useState(null)
@@ -138,16 +140,23 @@ export default function Page() {
     createPaperAttemptMutation.mutate({ paperId: paperId })
   }
 
-  console.log("attemptId", attemptId)
-  console.log("currentQuestionIndex", currentQuestionIndex)
-  console.log("startTimeRef.current", startTimeRef.current)
-
   return (
     <div className="max-w-7xl mx-auto flex gap-4 flex-col-reverse lg:flex-row justify-center items-center lg:items-start w-full p-4">
       {currentQuestionIndex >= 0 ? <>
         {(questionsLoading || topicsLoading || userAccessLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
           <div className="space-y-2 flex flex-col justify-center items-center w-full max-w-3xl lg:w-3xl">
-            <div className="flex flex-col gap-2 text-4xl font-bold text-blue-primary">{currentQuestionIndex + 1}/{questions?.length}</div>
+            <div className="flex flex-row items-center justify-between gap-2 w-full text-4xl font-bold text-blue-primary">
+              <span>{currentQuestionIndex + 1}/{questions?.length}</span>
+              <div className="w-40">
+                <CountdownTimer
+                  ref={countDownTimerRef}
+                  duration={20} // 2 hours
+                  onComplete={() => router.push(`${pathname}/${attemptId}`)}
+                  autoStart={true}
+                  warningThreshold={3} // 5 minutes
+                />
+              </div>
+            </div>
             {questions?.length > 0 ? <QuestionCard key={questions[currentQuestionIndex].questionId} data={questions[currentQuestionIndex]} topicOptions={topicOptions} hasSubscription={userAccess?.paper_id === paperId} isQuizMode={true} onAnswerSubmit={onAnswerSubmit} /> : <div className="flex justify-center items-center flex-1">No questions found</div>}
           </div>}
         <div className='lg:sticky lg:top-6 flex-1 w-full flex justify-center'>

@@ -31,7 +31,7 @@ const PaperCard = ({
     isPurchased,
     showBuyButton = true,
     showPrice = true,
-    paperType = "paper"
+    paperType = "papers"
 }) => {
 
     const colorVariants = {
