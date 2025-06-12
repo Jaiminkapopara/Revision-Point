@@ -50,7 +50,8 @@ const SubNavbar = () => {
 
   const { data: activePaperCategories, isLoading: activePaperCategoriesLoading, error: activePaperCategoriesError } = useQuery({
     queryKey: PAPER_CATEGORIES_QUERY_KEYS.PAPER_CATEGORY_BY_PAPER_TYPE(PAPEER_TYPES_OBJECT.past_paper),
-    queryFn: () => getPaperCategoryByPaperType({ paperType: PAPEER_TYPES_OBJECT.past_paper })
+    queryFn: () => getPaperCategoryByPaperType({ paperType: PAPEER_TYPES_OBJECT.past_paper }),
+    select: data => data.data.result
   })
 
   const { data: paperGroups, isLoading: paperGroupLoading, error: paperGroupError } = useQuery({
@@ -69,8 +70,8 @@ const SubNavbar = () => {
   }, [activePaperCategoriesError, paperGroupError])
 
   const paperCategoriesOptions = useMemo(() => {
-    if (!activePaperCategories?.data?.result) return []
-    return activePaperCategories?.data?.result?.map((category) => ({
+    if (!activePaperCategories) return []
+    return activePaperCategories?.map((category) => ({
       label: category.paper_category_title,
       value: category.paper_category_id
     }))

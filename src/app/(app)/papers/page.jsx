@@ -28,7 +28,7 @@ export default function Page() {
 
   const { data: activePaperCategories, isLoading: activePaperCategoriesLoading, error: activePaperCategoriesError } = useQuery({
     queryKey: PAPER_CATEGORIES_QUERY_KEYS.PAPER_CATEGORY_BY_PAPER_TYPE(PAPEER_TYPES_OBJECT.past_paper),
-    queryFn: () => getPaperCategoryByPaperType(PAPEER_TYPES_OBJECT.past_paper),
+    queryFn: () => getPaperCategoryByPaperType({ paperType: PAPEER_TYPES_OBJECT.past_paper }),
     select: data => data.data.result
   })
 

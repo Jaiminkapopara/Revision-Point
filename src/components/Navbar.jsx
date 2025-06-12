@@ -86,10 +86,10 @@ const Navbar = () => {
         <Link href="/"><Image src="/assets/svgs/home/logo-with-name.svg" alt="logo" width={200} height={32} /></Link>
         <div className="items-center gap-4 px-8 w-full justify-start text-md text-muted-foreground xl:flex hidden">
           <Link href="/" className="hover:text-blue-primary">Home</Link>
-          <Link href="/" className="hover:text-blue-primary">Exam Papers</Link>
+          <Link href="/papers" className="hover:text-blue-primary">Previous Year Papers</Link>
           <Link href="/mock-papers" className="hover:text-blue-primary">Mock Papers</Link>
+          <Link href="/assessment-papers" className="hover:text-blue-primary">Assessments</Link>
           <Link href="/" className="hover:text-blue-primary">Tutions</Link>
-          <Link href="/" className="hover:text-blue-primary">Assessments</Link>
           <Link href="/" className="hover:text-blue-primary">Schools</Link>
           <Link href="/games" className="hover:text-blue-primary">Games</Link>
           {user?.user_type === "admin" && <Link href="/admin" className="hover:text-blue-primary">Admin</Link>}
