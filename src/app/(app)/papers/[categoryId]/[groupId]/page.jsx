@@ -176,7 +176,7 @@ export default function Page() {
       header: <div className="flex items-center gap-2"><Timer size={18} />Duration</div>,
       accessorKey: "duration",
       cell: ({ cell }) => (
-        <div className="flex items-center gap-2">{cell.getValue()} Min</div>
+        <div className="flex items-center gap-2">{cell.getValue() ? (Number(cell.getValue()) / 60).toFixed(2) : "N/A"} Min</div>
       ),
       filterFn: (row, id, value) => value.includes(row.getValue(id)),
     },

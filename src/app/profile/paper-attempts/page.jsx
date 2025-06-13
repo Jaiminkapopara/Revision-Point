@@ -29,7 +29,7 @@ const page = () => {
 
     const handlePaperAttemptClick = (attempt) => {
         if (attempt.paper_type === "assessment") {
-            router.push(`/assessment/${attempt.paper_category_id}/${attempt.paper_group_id}/${attempt.paper_id}/${attempt.attempt_id}`)
+            router.push(`/assessment-papers/${attempt.paper_category_id}/${attempt.paper_group_id}/${attempt.paper_id}/${attempt.attempt_id}`)
         } else if (attempt.paper_type === "mock") {
             router.push(`/mock-papers/${attempt.paper_category_id}/${attempt.paper_group_id}/${attempt.paper_id}/${attempt.attempt_id}`)
         }

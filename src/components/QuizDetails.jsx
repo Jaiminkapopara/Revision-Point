@@ -32,7 +32,7 @@ const QuizDetails = ({ quizData }) => {
                         <Clock className="w-6 h-6 text-yellow-500" />
                         <div>
                             <p className="text-sm text-white">Duration</p>
-                            <p className="font-semibold text-yellow-500">{quizData.duration}</p>
+                            <p className="font-semibold text-yellow-500">{quizData.duration ? (Number(quizData.duration) / 60).toFixed(2) : "N/A"} Min</p>
                         </div>
                     </motion.div>
 

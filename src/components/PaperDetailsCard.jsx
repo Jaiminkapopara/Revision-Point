@@ -22,7 +22,7 @@ export default function PaperDetailsCard({ data, className }) {
             <CardContent className="flex flex-col gap-3 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
                     <Chip className='gap-1 p-1' variant='light' color='purple' radius='pill' border='none'><Timer size={16} /></Chip>
-                    <span>Duration: <strong>{data?.duration} Minutes</strong></span>
+                    <span>Duration: <strong>{data?.duration ? (Number(data.duration) / 60).toFixed(2) : "N/A"} Min</strong></span>
                 </div>
 
                 <div className="flex items-center gap-2">

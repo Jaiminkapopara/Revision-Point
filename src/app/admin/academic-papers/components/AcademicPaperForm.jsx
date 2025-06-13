@@ -426,7 +426,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                         onValueChange={field.onChange}
                         reSelect={true}
                         dropzoneOptions={{
-                          accept: { "image/*": [] },
+                          // accept: { "image/*": [] },
                           maxFiles: 5,
                           maxSize: 1024 * 1024 * 20, // 20MB
                           multiple: false,

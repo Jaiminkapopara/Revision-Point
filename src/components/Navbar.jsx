@@ -92,6 +92,7 @@ const Navbar = () => {
           <Link href="/" className="hover:text-blue-primary">Tutions</Link>
           <Link href="/" className="hover:text-blue-primary">Schools</Link>
           <Link href="/games" className="hover:text-blue-primary">Games</Link>
+          <Link href="/profile" className="hover:text-blue-primary">Profile</Link>
           {user?.user_type === "admin" && <Link href="/admin" className="hover:text-blue-primary">Admin</Link>}
         </div>
         <div className="flex items-center gap-2 justify-center ">
