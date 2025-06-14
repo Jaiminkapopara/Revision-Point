@@ -225,7 +225,7 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
   return (
     <Dialog open={isOpen} onOpenChange={handleModalClose} >
       <DialogContent
-        size="3xl"
+        size="4xl"
         stopOutsideClick={true}
         aria-describedby={undefined}
       >

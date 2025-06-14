@@ -228,7 +228,7 @@ export default function Page() {
 
   const tableInstance = useReactTable({
     columns,
-    data: activePapers || [],
+    data: activePapers?.sort((a, b) => b?.is_academic_paper_purchased - a?.is_academic_paper_purchased) || [],
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
