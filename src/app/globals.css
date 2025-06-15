@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 @plugin "tailwindcss-animate";
+@plugin "@tailwindcss/typography";
+
+@utility prose {
+  --tw-prose-links: var(--color-blue-500);
+  --tw-prose-bold: 'inherit';
+}
 
 @custom-variant dark (&:is(.dark *));
 

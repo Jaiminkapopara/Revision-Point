@@ -25,6 +25,7 @@ const menuItems = [
   { label: "Assessments", href: "/assessment-papers" },
   { label: "Tutions", href: "/tutions" },
   { label: "Schools", href: "/schools" },
+  { label: "Blogs", href: "/blogs" },
   { label: "Games", href: "/games" },
   { label: "Profile", href: "/profile" },
   { label: "Admin", href: "/admin", type: "admin" },
