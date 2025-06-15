@@ -27,6 +27,7 @@ const menuItems = [
   { label: "Schools", href: "/schools" },
   { label: "Blogs", href: "/blogs" },
   { label: "Games", href: "/games" },
+  { label: "Contact", href: "/contact" },
   { label: "Profile", href: "/profile" },
   { label: "Admin", href: "/admin", type: "admin" },
 ]
