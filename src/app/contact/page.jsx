@@ -49,7 +49,7 @@ const Contact = () => {
           </div>
           <div className="flex flex-col gap-2">
             <div className="relative">
-              <div className="absolute right-0 w-60 h-full -z-10 bg-gradient-to-r from-green-500 via-emerald-500 to-emerald-900 shadow-lg backdrop-blur-lg rounded-full" />
+              <div className="absolute right-0 w-[40%] h-full -z-10 bg-gradient-to-r from-green-500 via-emerald-500 to-emerald-900 shadow-lg backdrop-blur-lg rounded-full" />
               <div className="flex items-center justify-between gap-4 p-4 rounded-lg border bg-card/25 shadow-sm backdrop-blur-lg">
                 <div className='text-green-700 dark:text-green-400 border-green-500 bg-green-400/25 dark:bg-green-400/15 hover:bg-green-400/35 dark:hover:bg-green-400/20 p-4 rounded-full'>
                   <PhoneCall size={22} />
@@ -65,7 +65,7 @@ const Contact = () => {
               </div>
             </div>
             <div className="relative">
-              <div className="absolute right-0 w-96 h-full -z-10 bg-gradient-to-r from-fuchsia-500 via-pink-500 to-red-500 shadow-lg backdrop-blur-lg rounded-full rounded-bl-none" />
+              <div className="absolute right-0 w-[60%] h-full -z-10 bg-gradient-to-r from-fuchsia-500 via-pink-500 to-red-500 shadow-lg backdrop-blur-lg rounded-full rounded-bl-none" />
               <div className="flex items-center justify-between gap-4 p-4 rounded-lg border bg-card/25 shadow-sm backdrop-blur-lg">
                 <div className='text-pink-700 dark:text-pink-400 border-pink-500 bg-pink-400/25 dark:bg-pink-400/15 hover:bg-pink-400/35 dark:hover:bg-pink-400/20 p-4 rounded-full'>
                   <Mail size={22} />
