@@ -10,6 +10,7 @@ import Footer from "@/components/Footer";
 import QueryClientProvider from "@/contexts/QueryClientProvider";
 import { Toaster } from "@/components/ui/sonner";
 import UserProvider from "@/contexts/UserProvider";
+import CatLoader from "@/components/loaders/CatLoader";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -47,7 +48,7 @@ export default function RootLayout({ children }) {
                   <Navbar />
                   <SubNavbar />
                 </div>
-                <Suspense fallback={<>Loading...</>}>{children}</Suspense>
+                <Suspense fallback={<div className="flex justify-center items-center flex-1 w-full h-full"><CatLoader /></div>}>{children}</Suspense>
                 <div className="row-span-1">
                   <Footer />
                 </div>

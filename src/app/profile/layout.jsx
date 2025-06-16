@@ -1,5 +1,6 @@
 "use client"
 
+import CatLoader from "@/components/loaders/CatLoader";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -27,7 +28,7 @@ const layout = ({ children }) => {
     return (
         <div className="relative">
             <div className="bg-blue-tertiary absolute top-0 w-full h-50 -z-1"></div>
-            <Suspense fallback={<>Loading...</>}>
+            <Suspense fallback={<div className="flex justify-center items-center flex-1 w-full h-full"><CatLoader /></div>}>
                 <div className="flex flex-col items-center justify-start w-full max-w-7xl mx-auto p-5 pt-10 z-1">
                     <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full flex flex-col items-center gap-10">
                         <Card className="w-full shadow-lg">

@@ -90,6 +90,7 @@ const QuestionCard = ({
     onAnswerSubmit,
     isQuizMode = false,
     isReviewMode = false,
+    isSubmitting = false,
 }) => {
 
     const [activeTab, setActiveTab] = useState("question");
@@ -671,7 +672,7 @@ const QuestionCard = ({
 
                                     {showSubmitButton() && (
                                         <div className="flex justify-end">
-                                            <Button type="submit" variant="gradient">
+                                            <Button type="submit" variant="gradient" isLoading={isSubmitting}>
                                                 Submit
                                             </Button>
                                         </div>

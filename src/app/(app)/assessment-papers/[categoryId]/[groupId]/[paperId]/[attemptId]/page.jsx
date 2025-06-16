@@ -83,9 +83,6 @@ export default function Page() {
     })
   }, [questions, analytics])
 
-  console.log("analytics", analytics)
-  console.log("structuredQuestions", structuredQuestions)
-
   const topicOptions = useMemo(() => {
     if (topics) {
       return topics.map((option) => {

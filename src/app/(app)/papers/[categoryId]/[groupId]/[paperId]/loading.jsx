@@ -1,10 +1,9 @@
+import CatLoader from '@/components/loaders/CatLoader'
 import React from 'react'
 
 const Loading = () => {
   return (
-    <div>
-      <h1>Loading...</h1>
-    </div>
+    <div className="flex justify-center items-center flex-1 w-full h-full"><CatLoader /></div>
   )
 }
 

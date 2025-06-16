@@ -96,7 +96,6 @@ export default function Page() {
   const createPaperAttemptMutation = useMutation({
     mutationFn: createPaperAttempt,
     onSuccess: (data, variables) => {
-      console.log(data, variables)
       setAttemptId(data.data.result.attempt_id)
       if (questions?.length > 0) {
         setCurrentQuestionIndex(0)
@@ -150,14 +149,14 @@ export default function Page() {
               <div className="w-40">
                 <CountdownTimer
                   ref={countDownTimerRef}
-                  duration={20} // 2 hours
+                  duration={paper?.duration}
                   onComplete={() => router.push(`${pathname}/${attemptId}`)}
                   autoStart={true}
-                  warningThreshold={3} // 5 minutes
+                  warningThreshold={5}
                 />
               </div>
             </div>
-            {questions?.length > 0 ? <QuestionCard key={questions[currentQuestionIndex].questionId} data={questions[currentQuestionIndex]} topicOptions={topicOptions} hasSubscription={userAccess?.paper_id === paperId} isQuizMode={true} onAnswerSubmit={onAnswerSubmit} /> : <div className="flex justify-center items-center flex-1">No questions found</div>}
+            {questions?.length > 0 ? <QuestionCard key={questions[currentQuestionIndex].questionId} data={questions[currentQuestionIndex]} topicOptions={topicOptions} hasSubscription={userAccess?.paper_id === paperId} isQuizMode={true} onAnswerSubmit={onAnswerSubmit} isSubmitting={createUserQuestionAnswerMutation.isPending}/> : <div className="flex justify-center items-center flex-1">No questions found</div>}
           </div>}
         <div className='lg:sticky lg:top-6 flex-1 w-full flex justify-center'>
           {paperLoading ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <PaperDetailsCard data={paper} />}

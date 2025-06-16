@@ -25,8 +25,6 @@ const Blog = () => {
     select: (data) => data?.data || {}
   })
 
-  console.log("blog", blog)
-
   useEffect(() => {
     if (blogError) {
       toastError("Error while fetching blog", blogError)

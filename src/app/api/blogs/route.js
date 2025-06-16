@@ -8,9 +8,6 @@ export async function GET(request) {
     const limit = parseInt(searchParams.get("limit")) || 20;
     const page = parseInt(searchParams.get("page")) || 1;
 
-    console.log("limit", limit)
-    console.log("page", page)
-
     // Offset calculation
     const offset = (page - 1) * limit;
 

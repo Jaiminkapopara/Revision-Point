@@ -84,7 +84,7 @@ export default function Page() {
         <div className="space-y-2 flex flex-col justify-center items-center w-full">
           {questions?.map(question => <QuestionCard key={question.questionId} data={question} topicOptions={topicOptions} hasSubscription={!userAccess} />)}
         </div>}
-      <div className='lg:sticky lg:top-6 flex-1 w-full flex justify-center '>
+      <div className='lg:sticky lg:top-6 w-full flex justify-center '>
         {paperLoading ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <PaperDetailsCard data={paper} />}
       </div>
       <Popover>
