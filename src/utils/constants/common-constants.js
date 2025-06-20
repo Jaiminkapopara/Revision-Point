@@ -44,7 +44,7 @@ export const PAPER_TYPE_OPTIONS = [
     }
 ]
 
-export const PAPEER_TYPES_OBJECT = {
+export const PAPER_TYPES_OBJECT = {
     past_paper: "past_paper",
     mock: "mock",
     assessment: "assessment"

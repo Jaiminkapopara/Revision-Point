@@ -11,7 +11,7 @@ import PaperCard from "@/components/PaperCard"
 import Link from "next/link"
 import { ChevronsRight } from "lucide-react"
 import { useParams } from "next/navigation"
-import { PAPEER_TYPES_OBJECT } from "@/utils/constants/common-constants"
+import { PAPER_TYPES_OBJECT } from "@/utils/constants/common-constants"
 
 export default function Page() {
 
@@ -20,8 +20,8 @@ export default function Page() {
   const [currentCategory, setCurrentCategory] = useState(null)
 
   const { data: activePaperCategories, isLoading: activePaperCategoriesLoading, error: activePaperCategoriesError } = useQuery({
-    queryKey: PAPER_CATEGORIES_QUERY_KEYS.PAPER_CATEGORY_BY_PAPER_TYPE(PAPEER_TYPES_OBJECT.mock),
-    queryFn: () => getPaperCategoryByPaperType({ paperType: PAPEER_TYPES_OBJECT.mock }),
+    queryKey: PAPER_CATEGORIES_QUERY_KEYS.PAPER_CATEGORY_BY_PAPER_TYPE(PAPER_TYPES_OBJECT.mock),
+    queryFn: () => getPaperCategoryByPaperType({ paperType: PAPER_TYPES_OBJECT.mock }),
     select: data => data.data.result
   })
 

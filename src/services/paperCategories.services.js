@@ -36,6 +36,24 @@ export const getPaperCategoryByPaperType = async (data) => {
     }
 }
 
+export const getPaperCategoryByAgeGroup = async (data) => {
+    try {
+        const response = await api.get(`/paper-categories/age-group/${data.ageGroup}`);
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}
+
+export const getAgeGroupPaperCategoryById = async (data) => {
+    try {
+        const response = await api.get(`/paper-categories/${data.paperCategoryId}/age-group`);
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}
+
 export const createPaperCategory = async (data) => {
     try {
         const response = await api.post(`/paper-categories/`, data.body);

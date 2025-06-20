@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { TextareaAutosize } from '@/components/ui/textarea-autosize';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { DIFFICULTY_LEVEL_OPTIONS, PAPEER_TYPES_OBJECT, PAPER_TYPE_OPTIONS, QUESTION_TYPES_OPTIONS, STATUS_OPTIONS, YES_NO_OPTIONS } from '@/utils/constants/common-constants';
+import { DIFFICULTY_LEVEL_OPTIONS, PAPER_TYPES_OBJECT, PAPER_TYPE_OPTIONS, QUESTION_TYPES_OPTIONS, STATUS_OPTIONS, YES_NO_OPTIONS } from '@/utils/constants/common-constants';
 import { QUERY_KEYS } from '../utils/constants';
 import { QUERY_KEYS as TOPIC_QUERY_KEYS } from '../../../topics/utils/constants';
 import { Button } from '@/components/ui/button';
@@ -578,7 +578,7 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
                       </div>
                     ))}
                     {fillFields.length < 6 && (
-                      <Button type="button" variant="outline" onClick={addFillInBlank} disabled={fillFields.length >= 1 && paperType !== PAPEER_TYPES_OBJECT.past_paper} className="w-full">
+                      <Button type="button" variant="outline" onClick={addFillInBlank} disabled={fillFields.length >= 1 && paperType !== PAPER_TYPES_OBJECT.past_paper} className="w-full">
                         <Plus className="mr-2 h-4 w-4" /> Add Fill In Blank
                       </Button>
                     )}

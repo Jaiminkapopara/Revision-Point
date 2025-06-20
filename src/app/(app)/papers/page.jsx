@@ -14,7 +14,7 @@ import { useUser } from "@/contexts/UserProvider"
 import { QUERY_KEYS } from "@/utils/constants/query-keys"
 import { PurchaseModal } from "@/components/PurchaseModal"
 import { convertPriceToCoins } from "@/utils/price-to-coin-converter"
-import { PAPEER_TYPES_OBJECT } from "@/utils/constants/common-constants"
+import { PAPER_TYPES_OBJECT } from "@/utils/constants/common-constants"
 
 export default function Page() {
 
@@ -27,8 +27,8 @@ export default function Page() {
 
 
   const { data: activePaperCategories, isLoading: activePaperCategoriesLoading, error: activePaperCategoriesError } = useQuery({
-    queryKey: PAPER_CATEGORIES_QUERY_KEYS.PAPER_CATEGORY_BY_PAPER_TYPE(PAPEER_TYPES_OBJECT.past_paper),
-    queryFn: () => getPaperCategoryByPaperType({ paperType: PAPEER_TYPES_OBJECT.past_paper }),
+    queryKey: PAPER_CATEGORIES_QUERY_KEYS.PAPER_CATEGORY_BY_PAPER_TYPE(PAPER_TYPES_OBJECT.past_paper),
+    queryFn: () => getPaperCategoryByPaperType({ paperType: PAPER_TYPES_OBJECT.past_paper }),
     select: data => data.data.result
   })
 

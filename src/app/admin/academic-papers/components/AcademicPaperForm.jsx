@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { TextareaAutosize } from '@/components/ui/textarea-autosize';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { DIFFICULTY_LEVEL_OPTIONS, PAPEER_TYPES_OBJECT, STATUS_OPTIONS, YES_NO_OPTIONS } from '@/utils/constants/common-constants';
+import { DIFFICULTY_LEVEL_OPTIONS, PAPER_TYPES_OBJECT, STATUS_OPTIONS, YES_NO_OPTIONS } from '@/utils/constants/common-constants';
 import { QUERY_KEYS } from '../utils/constants';
 import { Button } from '@/components/ui/button';
 import { toastError, toastSuccess } from '@/utils/toast.utils';
@@ -46,16 +46,16 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
   const schema = yup.object().shape({
     paper_title: yup.string().required("Paper Name is required"),
     paper_description: yup.string().notRequired(),
-    board_id: tempPaperType === PAPEER_TYPES_OBJECT.past_paper ? yup.string().required("Board is required") : yup.string().notRequired(),
-    school_id: tempPaperType === PAPEER_TYPES_OBJECT.past_paper ? yup.string().required("School is required") : yup.string().notRequired(),
-    paper_year: tempPaperType === PAPEER_TYPES_OBJECT.past_paper ? yup.number().required("Year is required") : yup.number().notRequired(),
+    board_id: tempPaperType === PAPER_TYPES_OBJECT.past_paper ? yup.string().required("Board is required") : yup.string().notRequired(),
+    school_id: tempPaperType === PAPER_TYPES_OBJECT.past_paper ? yup.string().required("School is required") : yup.string().notRequired(),
+    paper_year: tempPaperType === PAPER_TYPES_OBJECT.past_paper ? yup.number().required("Year is required") : yup.number().notRequired(),
     difficulty_level: yup.string().required("Difficulty Level is required"),
     duration: yup.number().min(1, "Duration must be greater than 0").required("Duration is required"),
     total_marks: yup.number().min(1, "Total Marks must be greater than 0").required("Total Marks is required"),
     paper_image_path: yup.mixed().notRequired(),
     is_premium: yup.number().required("Is Premium is required"),
-    topics: (tempPaperType === PAPEER_TYPES_OBJECT.mock || tempPaperType === PAPEER_TYPES_OBJECT.assessment) ? yup.array().of(yup.string()).min(1, "Topics is required").required("Topics is required") : yup.array().of(yup.string()).notRequired(),
-    price: (tempPaperType === PAPEER_TYPES_OBJECT.mock || tempPaperType === PAPEER_TYPES_OBJECT.assessment) ? yup.number().min(0, "Price must be greater than 0").required("Price is required") : yup.number().notRequired(),
+    topics: (tempPaperType === PAPER_TYPES_OBJECT.mock || tempPaperType === PAPER_TYPES_OBJECT.assessment) ? yup.array().of(yup.string()).min(1, "Topics is required").required("Topics is required") : yup.array().of(yup.string()).notRequired(),
+    price: (tempPaperType === PAPER_TYPES_OBJECT.mock || tempPaperType === PAPER_TYPES_OBJECT.assessment) ? yup.number().min(0, "Price must be greater than 0").required("Price is required") : yup.number().notRequired(),
     status: yup.string().notRequired(),
     paper_group_id: yup.string().required("Paper Group is required")
   })
@@ -218,7 +218,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                   )}
                 />
 
-                {paperType === PAPEER_TYPES_OBJECT.past_paper && <>
+                {paperType === PAPER_TYPES_OBJECT.past_paper && <>
                   <FormField
                     control={form.control}
                     name="board_id"
@@ -376,7 +376,7 @@ const AcademicPaperForm = ({ isOpen, onHide, isEdit, selectedData, educationBoar
                   )}
                 />
 
-                {(paperType === PAPEER_TYPES_OBJECT.assessment || paperType === PAPEER_TYPES_OBJECT.mock) && <>
+                {(paperType === PAPER_TYPES_OBJECT.assessment || paperType === PAPER_TYPES_OBJECT.mock) && <>
                   <FormField
                     control={form.control}
                     name="price"

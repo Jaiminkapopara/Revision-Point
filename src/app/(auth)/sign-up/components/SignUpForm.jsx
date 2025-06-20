@@ -12,6 +12,8 @@ import Link from "next/link";
 import { userSignUp } from "@/services/auth.services";
 import { useMutation } from "@tanstack/react-query";
 import { toastError, toastSuccess } from "@/utils/toast.utils";
+import { AGE_GROUP_OPTIONS } from "@/utils/constants/common-constants";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const formSchema = z.object({
     first_name: z.string().min(1, "First name is required"),
@@ -29,7 +31,8 @@ const formSchema = z.object({
         .regex(/[@$!%*?&]/, "Password must contain at least one special character (@$!%*?&)")
         .refine((password) => !password.includes(" "), {
             message: "Password must not contain spaces"
-        })
+        }),
+    age_group: z.enum(["pre_11_+", "11_+", "13_+", "1_to_6"]).default("pre_11_+"),
 });
 
 const defaultValues = {
@@ -39,7 +42,8 @@ const defaultValues = {
     whatsapp_number: "",
     email: "",
     password: "",
-    user_type: "student"
+    user_type: "student",
+    age_group: "pre_11_+"
 };
 
 const SignUpForm = () => {
@@ -61,7 +65,7 @@ const SignUpForm = () => {
     });
 
     const onSubmit = (data) => {
-        signUpMutation.mutate({ body: { ...data, user_type: "student" }})
+        signUpMutation.mutate({ body: { ...data, user_type: "student" } })
     };
 
     return (
@@ -71,7 +75,7 @@ const SignUpForm = () => {
                     Sign Up
                 </CardTitle>
                 <CardDescription>
-                Create an account to unlock exclusive features
+                    Create an account to unlock exclusive features
                 </CardDescription>
             </CardHeader>
             <CardContent className="">
@@ -113,10 +117,39 @@ const SignUpForm = () => {
                                 control={form.control}
                                 name="user_name"
                                 render={({ field }) => (
-                                    <FormItem className="col-span-2">
+                                    <FormItem className="col-span-1">
                                         <FormLabel>User Name</FormLabel>
                                         <FormControl>
                                             <Input placeholder="Enter your user name" className="bg-muted" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+
+                            <FormField
+                                control={form.control}
+                                name="age_group"
+                                render={({ field }) => (
+                                    <FormItem className="col-span-1">
+                                        <FormLabel>Age Group</FormLabel>
+                                        <FormControl>
+                                            <Select
+                                                value={field.value}
+                                                onValueChange={field.onChange}
+                                                defaultValue={field.value}
+                                            >
+                                                <SelectTrigger className="bg-muted">
+                                                    <SelectValue placeholder="Select age group"/>
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {AGE_GROUP_OPTIONS.map((option) => (
+                                                        <SelectItem key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>

@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { TextareaAutosize } from '@/components/ui/textarea-autosize';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PAPEER_TYPES_OBJECT, STATUS_OPTIONS } from '@/utils/constants/common-constants';
+import { PAPER_TYPES_OBJECT, STATUS_OPTIONS } from '@/utils/constants/common-constants';
 import { QUERY_KEYS } from '../utils/constants';
 import { Button } from '@/components/ui/button';
 import { toastError, toastSuccess } from '@/utils/toast.utils';
@@ -201,7 +201,7 @@ const PaperGroupForm = ({ isOpen, onHide, isEdit, selectedData, paperCategoriesO
                                     )}
                                 />
 
-                                {selectedCategory?.paper_type === PAPEER_TYPES_OBJECT.past_paper && <FormField
+                                {selectedCategory?.paper_type === PAPER_TYPES_OBJECT.past_paper && <FormField
                                     control={form.control}
                                     name="price"
                                     render={({ field }) => (

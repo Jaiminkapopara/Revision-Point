@@ -1,7 +1,7 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import { useUser } from "@/contexts/UserProvider"
 import { getPaperAttemptAnalyticsByAttemptId } from "@/services/userPaperAttempts.services"
 import { QUERY_KEYS as QUESTIONS_QUERY_KEYS } from "@/app/admin/academic-papers/[paperId]/utils/constants"
@@ -24,11 +24,15 @@ import { Tooltip } from "@/components/ui/tremor/tremor-tooltip"
 import { cn } from "@/lib/utils"
 import { Label, Pie, PieChart } from "recharts"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import { getAgeGroupPaperCategoryById } from "@/services/paperCategories.services"
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
+import PaperGroupCard from "@/components/PaperGroupCard"
 
 export default function Page() {
 
   const { user } = useUser()
-  const { paperId, attemptId } = useParams()
+  const { paperId, attemptId, categoryId } = useParams()
+  const router = useRouter()
 
   const { data: analytics, isLoading: analyticsLoading, error: analyticsError } = useQuery({
     queryKey: QUERY_KEYS.PAPER_ATTEMPT_ANALYTICS(attemptId),
@@ -57,6 +61,13 @@ export default function Page() {
     select: data => data?.data?.result
   })
 
+  const { data: paperCategories, isLoading: paperCategoriesLoading, error: paperCategoriesError } = useQuery({
+    queryKey: PAPER_QUERY_KEYS.PAPER_CATEGORIES_BY_CATEGORY_ID,
+    queryFn: () => getAgeGroupPaperCategoryById({ paperCategoryId: categoryId }),
+    select: data => data?.data?.result,
+    enabled: !!categoryId
+  })
+
   useEffect(() => {
     if (analyticsError) {
       toastError("Error fetching analytics", analyticsError)
@@ -70,7 +81,10 @@ export default function Page() {
     if (topicsError) {
       toastError("Error fetching topics", topicsError)
     }
-  }, [analyticsError, questionsError, paperError, topicsError])
+    if (paperCategoriesError) {
+      toastError("Error fetching paper categories", paperCategoriesError)
+    }
+  }, [analyticsError, questionsError, paperError, topicsError, paperCategoriesError])
 
   const structuredQuestions = useMemo(() => {
     if (!questions || !analytics) return []
@@ -93,33 +107,47 @@ export default function Page() {
     }
   }, [topics])
 
+  const handleClick = (paperGroup) => {
+    if (paperGroup.paper_type === "assessment") {
+      return router.push(`/assessment-papers/${paperGroup.paper_category_id}`)
+    }
+    if (paperGroup.paper_type === "mock") {
+      return router.push(`/mock-papers/${paperGroup.paper_category_id}`)
+    }
+  }
+
   return (
-    <div className="max-w-7xl mx-auto flex gap-4 flex-col-reverse lg:flex-row justify-center items-center lg:items-start w-full p-4">
-      {(questionsLoading || analyticsLoading || topicsLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
-        <div className="space-y-4 flex flex-col justify-center items-center w-full">
-          {structuredQuestions?.map((question, index) => <div key={question.questionId} className="w-full max-w-3xl lg:w-3xl rounded-xl bg-blue-tertiary flex flex-col">
-            <div className="w-full flex justify-between items-center px-4 py-2">
-              <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-bold">{index + 1}.</h2> 
-                {question?.correct_questions === "1" && <div className="text-green-400 flex items-center gap-1 text-lg font-bold"><CircleCheckBig className="size-5" /> Correct</div>} 
-                {question?.correct_questions === "0" && <div className="text-red-500 flex items-center gap-1 text-lg font-bold"><CircleX className="size-5" /> Incorrect</div>}</div>
-              <div className="text-2xl font-bold"><Chip className="gap-1" variant="light" color="yellow" radius="md" size="sm" border="none" ><Timer size={16} />{question?.time_taken} Sec.</Chip></div>
+    <div className="w-full max-w-7xl mx-auto flex flex-col gap-4">
+      <div className="max-w-7xl mx-auto flex gap-4 flex-col-reverse lg:flex-row justify-center items-center lg:items-start w-full p-4">
+        {(questionsLoading || analyticsLoading || topicsLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
+          <div className="space-y-4 flex flex-col justify-center items-center w-full">
+            {structuredQuestions?.map((question, index) => <div key={question.questionId} className="w-full max-w-3xl lg:w-3xl rounded-xl bg-blue-tertiary flex flex-col">
+              <div className="w-full flex justify-between items-center px-4 py-2">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-2xl font-bold">{index + 1}.</h2>
+                  {question?.correct_questions === "1" && <div className="text-green-400 flex items-center gap-1 text-lg font-bold"><CircleCheckBig className="size-5" /> Correct</div>}
+                  {question?.correct_questions === "0" && <div className="text-red-500 flex items-center gap-1 text-lg font-bold"><CircleX className="size-5" /> Incorrect</div>}</div>
+                <div className="text-2xl font-bold"><Chip className="gap-1" variant="light" color="yellow" radius="md" size="sm" border="none" ><Timer size={16} />{question?.time_taken} Sec.</Chip></div>
+              </div>
+              <QuestionCard key={question.questionId} data={question} topicOptions={topicOptions} isReviewMode />
+            </div>)}
+          </div>}
+        <div className='w-full flex justify-center'>
+          {(paperLoading || analyticsLoading) ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <div className="w-full max-w-3xl grid grid-cols-2 lg:grid-cols-1 gap-4 ">
+            <PaperDetailsCard data={paper} className="col-span-2" />
+            <div className="col-span-2 grid grid-cols-2 lg:grid-cols-1 gap-4">
+              <OverAllAnalytics analytics={analytics?.overAllAnalyticsResult?.[0]} />
+              <DifficultyWiseAnalytics analytics={analytics?.difficultyWiseGroupedAnalyticsResult} />
             </div>
-            <QuestionCard key={question.questionId} data={question} topicOptions={topicOptions} isReviewMode />
-          </div>)}
-        </div>}
-      <div className='w-full flex justify-center'>
-        {(paperLoading || analyticsLoading) ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <div className="w-full max-w-3xl grid grid-cols-2 lg:grid-cols-1 gap-4 ">
-          <PaperDetailsCard data={paper} className="col-span-2" />
-          <div className="col-span-2 grid grid-cols-2 lg:grid-cols-1 gap-4">
-            <OverAllAnalytics analytics={analytics?.overAllAnalyticsResult?.[0]} />
-            <DifficultyWiseAnalytics analytics={analytics?.difficultyWiseGroupedAnalyticsResult} />
-          </div>
-          <TopicWiseAnalytics analytics={analytics?.topicWiseAnalyticsResult} className="col-span-2"/>
-          <div className="col-span-2 grid grid-cols-2 lg:grid-cols-1 gap-4">
-            <ChartPieDonutText analytics={analytics?.scoredMarksAnalyticsResult?.[0]}/>
-          </div>
-        </div>}
+            <TopicWiseAnalytics analytics={analytics?.topicWiseAnalyticsResult} className="col-span-2" />
+            <div className="col-span-2 grid grid-cols-2 lg:grid-cols-1 gap-4">
+              <ChartPieDonutText analytics={analytics?.scoredMarksAnalyticsResult?.[0]} />
+            </div>
+          </div>}
+        </div>
+      </div>
+      <div className="w-full flex justify-center px-6 py-2">
+        {paperCategoriesLoading ? <CatLoader /> : <PaperCategoryCarousel paperCategories={paperCategories} onClick={handleClick} />}
       </div>
     </div>
   );
@@ -197,7 +225,7 @@ const TopicWiseAnalytics = ({ analytics, className }) => {
       </CardContent>
     </Card>
   )
-}    
+}
 
 export const ChartPieDonutText = ({ analytics }) => {
 
@@ -214,7 +242,7 @@ export const ChartPieDonutText = ({ analytics }) => {
       color: "oklch(.637 .237 25.331)",
     },
   }
-  
+
   const chartData = [
     { type: "scored_marks", marks: Number(analytics?.scored_marks) || 0, fill: "oklch(.723 .219 149.579)" },
     { type: "loss_marks", marks: Number(analytics?.total_marks) - Number(analytics?.scored_marks) || 0, fill: "oklch(.637 .237 25.331)" },
@@ -277,5 +305,26 @@ export const ChartPieDonutText = ({ analytics }) => {
         </ChartContainer>
       </CardContent>
     </Card>
+  )
+}
+
+const PaperCategoryCarousel = ({ paperCategories, onClick }) => {
+  return (
+    <Carousel
+      opts={{
+        align: "start",
+      }}
+      className="w-full max-w-7xl mx-auto py-4 lg:py-8"
+    >
+      <CarouselContent className="py-4">
+        {paperCategories?.map((item, index) => (
+          <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
+            <PaperGroupCard paperCategory={item} onVisit={onClick} />
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      <CarouselPrevious className="-left-4 size-10" />
+      <CarouselNext className="-right-4 size-10" />
+    </Carousel>
   )
 }
