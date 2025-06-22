@@ -7,12 +7,16 @@ import { getCoreRowModel, getFacetedRowModel, getFacetedUniqueValues, getFiltere
 import { toastError } from '@/utils/toast.utils'
 import { Chip } from '@/components/ui/chip'
 import { Button } from '@/components/ui/button'
-import { Info, Pencil } from 'lucide-react'
+import { Info, Pencil, SquareArrowOutUpRight } from 'lucide-react'
 import RowDetailsModal from '@/components/common/RowDetailsModal'
 import CatLoader from '@/components/loaders/CatLoader'
 import { getAllSchools } from '@/services/schools.services'
+import { useRouter, usePathname } from 'next/navigation'
 
 const SchoolTable = ({ setSelectedSchool, setIsSchoolEdit, setShowSchoolForm }) => {
+
+  const router = useRouter()
+  const pathname = usePathname()
 
   const [selectedRawData, setSelectedRawData] = useState()
 
@@ -38,6 +42,16 @@ const SchoolTable = ({ setSelectedSchool, setIsSchoolEdit, setShowSchoolForm }) 
   }
 
   const columns = useMemo(() => [
+    {
+      header: "",
+      accessorKey: "school_id",
+      cell: ({ cell }) => (
+        <Button size="icon" variant="ghost" className="text-blue-500" onClick={() => router.push(`${pathname}/${cell.row.original.school_id}`)}>
+          <SquareArrowOutUpRight size={16} />
+        </Button>
+      ),
+      enableSorting: false
+    },
     {
       header: "Name",
       accessorKey: "school_name",

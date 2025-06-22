@@ -132,7 +132,7 @@ export default function Page() {
   }
 
   const handleQuizStart = (data) => {
-    if (userAccess?.paper_id !== paperId || Number(paper?.price) > 0) {
+    if (userAccess?.paper_id !== paperId && Number(paper?.academic_paper_price) > 0) {
       toastError("You are not authorized to attempt this paper")
       return
     }
