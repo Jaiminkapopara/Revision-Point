@@ -26,7 +26,7 @@ const defaultValues = {
 const schema = yup.object().shape({
     exam_name: yup.string().required("Exam Name is required"),
     exam_board: yup.string().required("Exam Board is required"),
-    exam_date: yup.string().notRequired(),
+    exam_date: yup.string().required("Exam Date is required"),
     syllabus: yup.string().notRequired(),
 })
 
@@ -66,7 +66,7 @@ const ExamForm = ({ isOpen, onHide, isEdit, selectedData, boardOptions }) => {
     const createSchoolExamMutation = useMutation({
         mutationFn: createSchoolExam,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHOOL_EXAMS_BY_SCHOOL_ID(selectedData?.school_id) });
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHOOL_EXAMS_BY_SCHOOL_ID(schoolId) });
             toastSuccess("Exam created successfully");
             handleModalClose();
         },
@@ -78,7 +78,7 @@ const ExamForm = ({ isOpen, onHide, isEdit, selectedData, boardOptions }) => {
     const updateSchoolExamMutation = useMutation({
         mutationFn: updateSchoolExam,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHOOL_EXAMS_BY_SCHOOL_ID(selectedData?.school_id) });
+            queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHOOL_EXAMS_BY_SCHOOL_ID(schoolId) });
             toastSuccess("Exam updated successfully");
             handleModalClose();
         },
@@ -159,7 +159,7 @@ const ExamForm = ({ isOpen, onHide, isEdit, selectedData, boardOptions }) => {
                                     name="exam_date"
                                     render={({ field }) => (
                                         <FormItem className="col-span-1">
-                                            <FormLabel>Exam Date</FormLabel>
+                                            <FormLabel required>Exam Date</FormLabel>
                                             <FormControl>
                                                 <Input variant='ringShadow' type="date" {...field} />
                                             </FormControl>
