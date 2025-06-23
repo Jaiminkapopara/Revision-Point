@@ -12,6 +12,7 @@ import RowDetailsModal from '@/components/common/RowDetailsModal'
 import CatLoader from '@/components/loaders/CatLoader'
 import { getAllSchools } from '@/services/schools.services'
 import { useRouter, usePathname } from 'next/navigation'
+import Image from 'next/image'
 
 const SchoolTable = ({ setSelectedSchool, setIsSchoolEdit, setShowSchoolForm }) => {
 
@@ -53,12 +54,47 @@ const SchoolTable = ({ setSelectedSchool, setIsSchoolEdit, setShowSchoolForm }) 
       enableSorting: false
     },
     {
+      header: "Logo",
+      accessorKey: "logo_url",
+      cell: ({ cell }) => (
+        <Image
+          src={cell?.getValue()}
+          alt="Logo"
+          width={50}
+          height={50}
+          className="object-cover rounded-md"
+          unoptimized
+        />
+      ),
+      enableSorting: false
+    },
+    {
       header: "Name",
       accessorKey: "school_name",
     },
     {
       header: "Description",
       accessorKey: "school_description",
+    },
+    {
+      header: "Website URL",
+      accessorKey: "website_url",
+    },
+    {
+      header: "Contact Number",
+      accessorKey: "contact_number",
+    },
+    {
+      header: "Contact Email",
+      accessorKey: "contact_email",
+    },
+    {
+      header: "Location",
+      accessorKey: "location",
+    },
+    {
+      header: "Year of Establishment",
+      accessorKey: "year_of_establishment",
     },
     {
       header: "Status",

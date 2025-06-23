@@ -29,7 +29,11 @@ export const getSchoolById = async (data) => {
 
 export const createSchool = async (data) => {
     try {
-        const response = await api.post(`/schools/`, data.body);
+        const response = await api.post(`/schools/`, data.body, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
         return { success: true, data: response.data };
     } catch (error) {
         throw handleApiError(error);
@@ -38,7 +42,11 @@ export const createSchool = async (data) => {
 
 export const updateSchool = async (data) => {
     try {
-        const response = await api.put(`/schools/${data.schoolId}`, data.body);
+        const response = await api.put(`/schools/${data.schoolId}`, data.body, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
         return { success: true, data: response.data };
     } catch (error) {
         throw handleApiError(error);
