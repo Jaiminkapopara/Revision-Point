@@ -1,7 +1,6 @@
 "use client"
 
 import { getActiveSchools } from '@/services/schools.services';
-import { QUERY_KEYS } from '../admin/schools/utils/constants';
 import { useState } from 'react';
 import CatLoader from '@/components/loaders/CatLoader';
 import { toastError } from '@/utils/toast.utils';
@@ -11,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import SchoolCard from './components/SchoolCard';
+import { QUERY_KEYS } from '@/app/admin/schools/utils/constants';
 
 const Schools = () => {
 
