@@ -14,7 +14,7 @@ const SchoolCard = ({ school, onSchoolClick }) => {
         >
             <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-6 text-white">
                 <div className="flex items-center gap-4 mb-4">
-                    <div className="bg-white/40 p-2 rounded-lg">
+                    <div className="bg-white p-2 rounded-lg">
                         <Avatar className="h-12 w-12">
                             <AvatarImage src={school.logo_url || "/placeholder.svg"} alt={school.school_name} />
                             <AvatarFallback className="text-sm font-bold bg-blue-500 text-white">
