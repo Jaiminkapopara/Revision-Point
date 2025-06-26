@@ -1,11 +1,11 @@
 "use client"
 
 import { getActiveSchools, getSchoolById, getSchoolExamsBySchoolId, getSchoolFaqsBySchoolId, getSchoolInterviewTipsBySchoolId } from '@/services/schools.services';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import CatLoader from '@/components/loaders/CatLoader';
 import { toastError } from '@/utils/toast.utils';
 import { useEffect } from 'react';
-import { ArrowLeft, BookOpen, Building, Calendar, Clock, Globe, HelpCircle, Lightbulb, Mail, MapPin, Phone, Search, Star } from 'lucide-react';
+import { ArrowLeft, BookmarkIcon, BookOpen, Building, Calendar, CalendarDays, ChevronDown, ChevronUp, Clock, Download, Globe, HelpCircle, Lightbulb, Mail, MapPin, Medal, NotebookPen, Phone, School, ScrollText, Search, Sparkles, Star, Timer } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
@@ -16,6 +16,14 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { getFreeActiveAcademicPapersBySchoolId } from '@/services/academicPapers.services';
+import DownloadButton from '@/components/common/DownloadButton';
+import { Tooltip } from '@/components/ui/tremor/tremor-tooltip';
+import { flexRender, getCoreRowModel, getFacetedRowModel, getFacetedUniqueValues, getFilteredRowModel, getPaginationRowModel, getSortedRowModel, useReactTable } from '@tanstack/react-table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { cn } from '@/lib/utils';
+import { DataTablePagination } from '@/components/ui/table-pagination';
+import { Chip } from '@/components/ui/chip';
 
 const Schools = () => {
 
@@ -46,6 +54,14 @@ const Schools = () => {
     select: (data) => data?.data?.result || [],
   })
 
+  const { data: academicPapers, isLoading: academicPapersLoading, error: academicPapersError } = useQuery({
+    queryKey: QUERY_KEYS.SCHOOL_ACADEMIC_PAPERS_BY_SCHOOL_ID(schoolId),
+    queryFn: () => getFreeActiveAcademicPapersBySchoolId({ schoolId: schoolId }),
+    select: (data) => data?.data?.result || [],
+  })
+
+  console.log("academicPapers", academicPapers)
+
   useEffect(() => {
     if (schoolError) {
       toastError(`Error while fetching school`, schoolError);
@@ -59,13 +75,104 @@ const Schools = () => {
     if (faqsError) {
       toastError('Error while fetching FAQs', faqsError)
     }
-  }, [schoolError, examsError, tipsError, faqsError])
+    if (academicPapersError) {
+      toastError('Error while fetching academic papers', academicPapersError)
+    }
+  }, [schoolError, examsError, tipsError, faqsError, academicPapersError])
+
+  const columns = useMemo(() => [
+    {
+      header: <div className="flex items-center gap-2"><BookOpen size={18} />Paper Title</div>,
+      accessorKey: "paper_title",
+      cell: ({ cell }) => (
+        <div className="flex items-center gap-2 min-w-40">{cell.getValue()}</div>
+      ),
+      enableSorting: false
+    },
+    {
+      header: <div className="flex items-center gap-2"><School size={18} />School</div>,
+      accessorKey: "school_id",
+      cell: ({ cell }) => (
+        <div className="flex items-center gap-2 min-w-40">{cell.row.original.school_name}</div>
+      ),
+      filterFn: (row, id, value) => value.includes(row.getValue(id)),
+      enableSorting: false
+    },
+    {
+      header: <div className="flex items-center gap-2"><CalendarDays size={18} />Year</div>,
+      accessorKey: "paper_year",
+      filterFn: (row, id, value) => value.includes(row.getValue(id)),
+    },
+    {
+      header: <div className="flex items-center gap-2"><Medal size={18} />Difficulty Level</div>,
+      accessorKey: "difficulty_level",
+      cell: ({ cell }) => {
+        const value = cell?.getValue();
+
+        let color = 'default';
+        if (value === 'hard') color = 'red';
+        else if (value === 'moderate') color = 'yellow';
+        else if (value === 'easy') color = 'green';
+
+        return (
+          <Chip className="gap-1" variant="light" color={color} radius="md" size="sm" border="none">
+            <span className="capitalize">{value}</span>
+          </Chip>
+        );
+      },
+      filterFn: (row, id, value) => value.includes(row.getValue(id)),
+      enableSorting: false
+    },
+    {
+      header: <div className="flex items-center gap-2"><Timer size={18} />Duration</div>,
+      accessorKey: "duration",
+      cell: ({ cell }) => (
+        <div className="flex items-center gap-2">{cell.getValue() ? (Number(cell.getValue()) / 60).toFixed(2) : "N/A"} Min</div>
+      ),
+      filterFn: (row, id, value) => value.includes(row.getValue(id)),
+    },
+    {
+      header: <div className="flex items-center gap-2"><Star size={18} />Total Marks</div>,
+      accessorKey: "total_marks",
+      cell: ({ cell }) => (
+        <div className="flex items-center gap-2">{cell.getValue()} Marks</div>
+      ),
+      filterFn: (row, id, value) => value.includes(row.getValue(id)),
+    },
+    {
+      id: "actions",
+      header: <div className="flex items-center gap-2"><Sparkles size={18} />Actions</div>,
+      cell: ({ cell, row }) => (
+        <div className='flex '>
+          <Tooltip content={(cell.row.original.is_premium) ? "Premium is Required" : "Practice Paper"}>
+            <Button size='icon' type='button' variant="ghost" className="rounded-full text-purple-500 dark:text-purple-700 hover:bg-purple-500/20 dark:hover:bg-purple-700/20 hover:text-purple-600 dark:hover:text-purple-600" onClick={() => router.push(`/papers/${cell.row.original.paper_category_id}/${cell.row.original.paper_group_id}/${cell.row.original.paper_id}`)} disabled={cell.row.original.is_premium}>
+              <NotebookPen scale={18} />
+            </Button>
+          </Tooltip>
+        </div>
+      ),
+      enableSorting: false
+    },
+  ], []);
+
+  const tableInstance = useReactTable({
+    columns,
+    data: academicPapers || [],
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFacetedRowModel: getFacetedRowModel(),
+    getFacetedUniqueValues: getFacetedUniqueValues(),
+    autoResetPageIndex: false,
+    autoResetExpanded: false,
+  });
 
   const handleBackClick = () => {
     router.push("/schools")
   }
 
-  if (schoolLoading || examsLoading || tipsLoading || faqsLoading) {
+  if (schoolLoading || examsLoading || tipsLoading || faqsLoading || academicPapersLoading) {
     return <div className="flex justify-center items-center"><CatLoader /></div>
   }
 
@@ -233,6 +340,105 @@ const Schools = () => {
                     </CardContent>
                   </Card>
                 ))}
+              </div>
+            </div>
+
+            <div className="mb-8">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="text-orange-700 dark:text-orange-400 border-orange-500 bg-orange-400/25 dark:bg-orange-400/15 hover:bg-orange-400/35 dark:hover:bg-orange-400/20 p-2 rounded-lg">
+                  <ScrollText className="h-6 w-6" />
+                </div>
+                <h2 className="text-2xl font-bold text-blue-primary">Previous Year Papers</h2>
+              </div>
+              <div className="border rounded-xl shadow overflow-hidden">
+                <Table className='table relative w-full border-collapse rounded-xl' parentClassName='max-h-[69dvh]'>
+                  <TableHeader className='text-xs sticky z-10 top-0 uppercase'>
+                    {tableInstance.getHeaderGroups().map((headerGroup) => (
+                      <TableRow key={headerGroup.id} className='text-left bg-muted'>
+                        {headerGroup.headers.map((header) => (
+                          <TableHead
+                            key={header.id}
+                            style={{
+                              width: header.column.columnDef
+                                .enableResizing
+                                ? header.getSize()
+                                : "auto",
+                            }}
+                          >
+                            {header.isPlaceholder ? null : (
+                              <div
+                                {...{
+                                  className: header.column.getCanSort() ? 'cursor-pointer select-none text-nowrap flex item-center gap-2 ' : '',
+                                  onClick: header.column.getToggleSortingHandler(),
+                                }}
+                              >
+                                <div className=" flex items-center">{flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext()
+                                )}</div>
+                                {header.column.getCanSort() ? (
+                                  <div className="-space-y-2">
+                                    <ChevronUp
+                                      className={cn(
+                                        'size-4',
+                                        header.column.getIsSorted() === 'desc'
+                                          ? 'opacity-30'
+                                          : '',
+                                      )}
+                                      aria-hidden={true}
+                                    />
+                                    <ChevronDown
+                                      className={cn(
+                                        'size-4',
+                                        header.column.getIsSorted() === 'asc'
+                                          ? 'opacity-30'
+                                          : '',
+                                      )}
+                                      aria-hidden={true}
+                                    />
+                                  </div>
+                                ) : null}
+
+                              </div>
+                            )}
+                          </TableHead>
+                        ))}
+                      </TableRow>
+                    ))}
+                  </TableHeader>
+                  <TableBody>
+                    {tableInstance.getRowModel().rows?.length > 0 ? (
+                      tableInstance.getRowModel().rows.map((row) => (
+                        <TableRow key={row?.id} className={cn('')} data-state={row.getIsSelected() ? 'selected' : ''}>
+                          {row.getVisibleCells().map((cell, index) => {
+                            return (
+                              <TableCell key={cell.id} className={cn('relative py-2 [&:has([role=checkbox])]:pr-2')}>
+                                {index === 0 && row.getIsSelected() ? (
+                                  <div className="absolute inset-y-0 left-0 w-0.5 bg-indigo-600 dark:bg-indigo-500" />
+                                ) : null}
+                                {flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext(),
+                                )}
+                              </TableCell>
+                            )
+                          })}
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell
+                          colSpan={tableInstance.getAllColumns().length}
+                          className="text-center py-4">
+                          No Data
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+                <div className="py-2 border-t">
+                  <DataTablePagination table={tableInstance} count={10} />
+                </div>
               </div>
             </div>
 
