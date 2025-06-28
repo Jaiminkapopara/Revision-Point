@@ -23,7 +23,7 @@ const menuItems = [
   { label: "Previous Year Papers", href: "/papers" },
   { label: "Mock Papers", href: "/mock-papers" },
   { label: "Assessments", href: "/assessment-papers" },
-  { label: "Tutions", href: "/tutions" },
+  { label: "Courses", href: "/courses" },
   { label: "Schools", href: "/schools" },
   { label: "Blogs", href: "/blogs" },
   { label: "Games", href: "/games" },
