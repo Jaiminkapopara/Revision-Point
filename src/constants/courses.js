@@ -33,6 +33,8 @@ export const COURSES = [
 
     "courseSyllabus": "/docs/syllabus-year5.pdf",
 
+    "tags": ["11+", "Year 5", "Exam Preparation", "Sunday Classes"],
+
     "parentReviews": [
       {
         "name": "Mrs. Patel",
