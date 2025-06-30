@@ -384,14 +384,14 @@ const LeaderBoard = ({ users }) => {
   }
 
   return (
-    <Card className="w-full max-w-7xl rounded-2xl shadow-md border bg-muted/30">
+    <Card className="w-full max-w-7xl rounded-2xl shadow-md border bg-muted/30 max-h-96">
       <CardHeader>
         <CardTitle className="text-xl font-bold leading-tight text-blue-primary flex gap-2">
           <Trophy className="size-6 text-yellow-500" />
           Complete Rankings
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex-1 pb-0">
+      <CardContent className="flex-1 pb-0 overflow-y-auto">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="bg-muted/30">
