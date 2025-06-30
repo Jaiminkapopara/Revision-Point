@@ -35,3 +35,21 @@ export const getPaperAttemptAnalyticsByAttemptId = async (data) => {
         throw handleApiError(error);
     }
 }
+
+export const getLeaderBoard = async (data) => {
+    try {
+        const response = await api.get(`/user-paper-attempts/${data.paperId}/leader-board`);
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}
+
+export const checkUserAlreadyAttemptedPaper = async (data) => {
+    try {
+        const response = await api.get(`/user-paper-attempts/${data.paperId}/check-user-already-attempted`);
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}

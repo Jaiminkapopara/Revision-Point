@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useParams, useRouter } from "next/navigation"
 import { useUser } from "@/contexts/UserProvider"
-import { getPaperAttemptAnalyticsByAttemptId } from "@/services/userPaperAttempts.services"
+import { getLeaderBoard, getPaperAttemptAnalyticsByAttemptId } from "@/services/userPaperAttempts.services"
 import { QUERY_KEYS as QUESTIONS_QUERY_KEYS } from "@/app/admin/academic-papers/[paperId]/utils/constants"
 import { QUERY_KEYS } from "./utils/constants"
 import { QUERY_KEYS as PAPER_QUERY_KEYS } from "@/app/admin/academic-papers/utils/constants"
@@ -14,12 +14,12 @@ import { toastError } from "@/utils/toast.utils"
 import { getAcademicPaperById } from "@/services/academicPapers.services"
 import PaperDetailsCard from "@/components/PaperDetailsCard"
 import CatLoader from "@/components/loaders/CatLoader"
-import { CircleCheckBig, CircleX, Loader, Timer, TrendingUp } from "lucide-react"
+import { Award, CircleCheckBig, CircleX, Loader, Medal, Timer, TrendingUp, Trophy } from "lucide-react"
 import QuestionCard from "@/components/QuestionCard"
 import { getAllQuestionTopics } from "@/services/questionTopics.services"
 import { Chip } from "@/components/ui/chip"
 import { Separator } from "@/components/ui/separator"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Tooltip } from "@/components/ui/tremor/tremor-tooltip"
 import { cn } from "@/lib/utils"
 import { Label, Pie, PieChart } from "recharts"
@@ -27,6 +27,8 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { getAgeGroupPaperCategoryById } from "@/services/paperCategories.services"
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
 import PaperGroupCard from "@/components/PaperGroupCard"
+import { Table, TableBody, TableCell, TableHead, TableRow } from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
 
 export default function Page() {
 
@@ -68,6 +70,13 @@ export default function Page() {
     enabled: !!categoryId
   })
 
+  const { data: leaderBoard, isLoading: leaderBoardLoading, error: leaderBoardError } = useQuery({
+    queryKey: QUERY_KEYS.LEADER_BOARD(paperId),
+    queryFn: () => getLeaderBoard({ paperId: paperId }),
+    select: data => data?.data?.result,
+    enabled: !!paperId
+  })
+
   useEffect(() => {
     if (analyticsError) {
       toastError("Error fetching analytics", analyticsError)
@@ -84,7 +93,10 @@ export default function Page() {
     if (paperCategoriesError) {
       toastError("Error fetching paper categories", paperCategoriesError)
     }
-  }, [analyticsError, questionsError, paperError, topicsError, paperCategoriesError])
+    if (leaderBoardError) {
+      toastError("Error fetching leader board", leaderBoardError)
+    }
+  }, [analyticsError, questionsError, paperError, topicsError, paperCategoriesError, leaderBoardError])
 
   const structuredQuestions = useMemo(() => {
     if (!questions || !analytics) return []
@@ -119,7 +131,7 @@ export default function Page() {
   return (
     <div className="w-full max-w-7xl mx-auto flex flex-col gap-4">
       <div className="max-w-7xl mx-auto flex gap-4 flex-col-reverse lg:flex-row justify-center items-center lg:items-start w-full p-4">
-        {(questionsLoading || analyticsLoading || topicsLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
+        {(questionsLoading || analyticsLoading || topicsLoading || leaderBoardLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
           <div className="space-y-4 flex flex-col justify-center items-center w-full">
             {structuredQuestions?.map((question, index) => <div key={question.questionId} className="w-full max-w-3xl lg:w-3xl rounded-xl bg-blue-tertiary flex flex-col">
               <div className="w-full flex justify-between items-center px-4 py-2">
@@ -142,6 +154,7 @@ export default function Page() {
             <TopicWiseAnalytics analytics={analytics?.topicWiseAnalyticsResult} className="col-span-2" />
             <div className="col-span-2 grid grid-cols-2 lg:grid-cols-1 gap-4">
               <ChartPieDonutText analytics={analytics?.scoredMarksAnalyticsResult?.[0]} />
+              <LeaderBoard users={leaderBoard} currentUser={user} />
             </div>
           </div>}
         </div>
@@ -303,6 +316,132 @@ export const ChartPieDonutText = ({ analytics }) => {
             </Pie>
           </PieChart>
         </ChartContainer>
+      </CardContent>
+    </Card>
+  )
+}
+const LeaderBoard = ({ users }) => {
+
+  const sorted = [...users].sort((a, b) => b.percentage_score - a.percentage_score)
+
+  const sortedWithRanks = sorted.map((user, index, array) => {
+    const previousUser = array[index - 1]
+    const nextUser = array[index + 1]
+
+    if (previousUser && user.percentage_score === previousUser.percentage_score) {
+      return {
+        ...user,
+        rank: previousUser.rank
+      }
+    }
+
+    if (nextUser && user.percentage_score === nextUser.percentage_score) {
+      return {
+        ...user,
+        rank: nextUser.rank
+      }
+    }
+
+    return {
+      ...user,
+      rank: index + 1
+    }
+  })
+
+  const getRankIcon = (rank) => {
+    switch (rank) {
+      case 1:
+        return <Trophy className="w-5 h-5 text-yellow-500" />
+      case 2:
+        return <Medal className="w-5 h-5 text-gray-400" />
+      case 3:
+        return <Award className="w-5 h-5 text-amber-600" />
+      default:
+        return null
+    }
+  }
+
+  const getRankBadgeVariant = (rank) => {
+    if (rank === 1) return "default"
+    if (rank === 2) return "secondary"
+    if (rank === 3) return "outline"
+    return "outline"
+  }
+
+  const getRankBadgeColor = (rank) => {
+    if (rank === 1) return "bg-gradient-to-r from-yellow-400 to-yellow-600 text-white border-0"
+    if (rank === 2) return "bg-gradient-to-r from-gray-300 to-gray-500 text-white border-0"
+    if (rank === 3) return "bg-gradient-to-r from-amber-400 to-amber-600 text-white border-0"
+    return "border-0"
+  }
+
+  const getScoreColor = (score) => {
+    if (score >= 95) return "text-green-600 font-bold"
+    if (score >= 90) return "text-green-500 font-semibold"
+    if (score >= 85) return "text-blue-600 font-semibold"
+    if (score >= 80) return "text-orange-500"
+    return "text-red-500"
+  }
+
+  return (
+    <Card className="w-full max-w-7xl rounded-2xl shadow-md border bg-muted/30">
+      <CardHeader>
+        <CardTitle className="text-xl font-bold leading-tight text-blue-primary flex gap-2">
+          <Trophy className="size-6 text-yellow-500" />
+          Complete Rankings
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="flex-1 pb-0">
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-muted/30">
+              <tr>
+                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  Rank
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  Student
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  Score
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-muted/30 divide-y">
+              {sortedWithRanks.map((student, index) => {
+                const rank = index + 1
+                return (
+                  <tr
+                    key={student.user_id}
+                    className={`hover:bg-muted/30 transition-colors ${rank <= 3 ? "bg-gradient-to-r from-yellow-50 to-transparent dark:from-yellow-900/20" : ""
+                      }`}
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        {getRankIcon(rank)}
+                        <Badge className={getRankBadgeColor(rank)} variant={getRankBadgeVariant(rank)}>
+                          #{rank}
+                        </Badge>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-3">
+                        <div>
+                          <div className="text-sm font-medium text-foreground">{student.user_name}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`text-lg font-semibold ${getScoreColor(student.percentage_score)}`}>
+                        {student.percentage_score}%
+                      </span>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
       </CardContent>
     </Card>
   )

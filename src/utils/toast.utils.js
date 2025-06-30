@@ -5,7 +5,7 @@ const isProduction = process.env.NEXT_PUBLIC_PROD === "true";
 export const toastError = (title, errorMessage) => {
     const finalErrorMessage = isProduction ? errorMessage?.err?.error || JSON.stringify(errorMessage) : JSON.stringify(errorMessage);
 
-    return toast.error(`${title}: ${finalErrorMessage ? finalErrorMessage : null}`)
+    return toast.error(`${title}: ${finalErrorMessage ? finalErrorMessage : ""}`)
 }
 
 export const toastSuccess = (title) => {

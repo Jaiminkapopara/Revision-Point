@@ -19,9 +19,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button"
 import { useUser } from "@/contexts/UserProvider"
 import QuizeStartPage from "./components/QuizeStartPage"
-import { createPaperAttempt } from "@/services/userPaperAttempts.services"
+import { checkUserAlreadyAttemptedPaper, createPaperAttempt } from "@/services/userPaperAttempts.services"
 import { createUserQuestionAnswer } from "@/services/userQuestionAnswers.services"
 import CountdownTimer from "@/components/CountdownTimer"
+import { QUERY_KEYS } from "./utils/constants"
 
 export default function Page() {
 
@@ -62,6 +63,13 @@ export default function Page() {
     select: data => data?.data?.result
   })
 
+  const { data: alreadyAttempted, isLoading: alreadyAttemptedLoading, error: alreadyAttemptedError } = useQuery({
+    queryKey: QUERY_KEYS.CHECK_USER_ALREADY_ATTEMPTED(paperId),
+    queryFn: () => checkUserAlreadyAttemptedPaper({ paperId: paperId }),
+    select: data => data?.data?.result,
+    enabled: !!paperId
+  })
+
   useEffect(() => {
     if (userAccessError) {
       toastError("Error while fetching user access", userAccessError)
@@ -75,7 +83,10 @@ export default function Page() {
     if (topicsError) {
       toastError("Error while fetching topics", topicsError)
     }
-  }, [userAccessError, questionsError, paperError, topicsError])
+    if (alreadyAttemptedError) {
+      toastError("Error while checking if user already attempted", alreadyAttemptedError)
+    }
+  }, [userAccessError, questionsError, paperError, topicsError, alreadyAttemptedError])
 
   useEffect(() => {
     if (currentQuestionIndex >= 0) {
@@ -132,17 +143,23 @@ export default function Page() {
   }
 
   const handleQuizStart = (data) => {
-    if (userAccess?.paper_id !== paperId) {
+    if (userAccess?.paper_id !== paperId && Number(paper?.academic_paper_price) > 0) {
       toastError("You are not authorized to attempt this paper")
       return
     }
-    createPaperAttemptMutation.mutate({ paperId: paperId })
+    if (alreadyAttempted) {
+      toastError("You have already attempted this paper")
+      return
+    }
+    if (!alreadyAttempted && (userAccess?.paper_id === paperId || Number(paper?.academic_paper_price) === 0)) {
+      createPaperAttemptMutation.mutate({ paperId: paperId })
+    }
   }
 
   return (
     <div className="max-w-7xl mx-auto flex gap-4 flex-col-reverse lg:flex-row justify-center items-center lg:items-start w-full p-4">
       {currentQuestionIndex >= 0 ? <>
-        {(questionsLoading || topicsLoading || userAccessLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
+        {(questionsLoading || topicsLoading || userAccessLoading || alreadyAttemptedLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
           <div className="space-y-2 flex flex-col justify-center items-center w-full max-w-3xl lg:w-3xl">
             <div className="flex flex-row items-center justify-between gap-2 w-full text-4xl font-bold text-blue-primary">
               <span>{currentQuestionIndex + 1}/{questions?.length}</span>
@@ -156,7 +173,7 @@ export default function Page() {
                 />
               </div>
             </div>
-            {questions?.length > 0 ? <QuestionCard key={questions[currentQuestionIndex].questionId} data={questions[currentQuestionIndex]} topicOptions={topicOptions} hasSubscription={userAccess?.paper_id === paperId} isQuizMode={true} onAnswerSubmit={onAnswerSubmit} isSubmitting={createUserQuestionAnswerMutation.isPending}/> : <div className="flex justify-center items-center flex-1">No questions found</div>}
+            {questions?.length > 0 ? <QuestionCard key={questions[currentQuestionIndex].questionId} data={questions[currentQuestionIndex]} topicOptions={topicOptions} hasSubscription={userAccess?.paper_id === paperId} isQuizMode={true} onAnswerSubmit={onAnswerSubmit} isSubmitting={createUserQuestionAnswerMutation.isPending} /> : <div className="flex justify-center items-center flex-1">No questions found</div>}
           </div>}
         <div className='lg:sticky lg:top-6 flex-1 w-full flex justify-center'>
           {paperLoading ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <PaperDetailsCard data={paper} />}

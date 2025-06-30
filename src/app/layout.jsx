@@ -2,7 +2,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/contexts/ThemeProvider";
 import { Suspense } from "react";
-import { ThemeButton } from "@/components/ui/theme-button";
 import TopBanner from "@/components/TopBanner";
 import Navbar from "@/components/Navbar";
 import SubNavbar from "@/components/SubNavbar";
@@ -42,7 +41,6 @@ export default function RootLayout({ children }) {
               disableTransitionOnChange
             >
               <div className="grid grid-rows-[auto_1fr_auto] min-h-screen relative">
-                <ThemeButton className="absolute bottom-4 right-4" />
                 <div className="row-span-1">
                   <TopBanner />
                   <Navbar />
@@ -58,7 +56,7 @@ export default function RootLayout({ children }) {
         </QueryClientProvider>
         <Toaster richColors />
         <script id="tawk-script" strategy="afterInteractive">
-        {`
+          {`
           var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();
           (function(){
             var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
@@ -69,7 +67,7 @@ export default function RootLayout({ children }) {
             s0.parentNode.insertBefore(s1,s0);
           })();
         `}
-      </script>
+        </script>
       </body>
     </html>
   );
