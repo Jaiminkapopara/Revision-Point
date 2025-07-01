@@ -2,17 +2,15 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import React from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import Link from "next/link";
-import { userSignUp } from "@/services/auth.services";
 import { useMutation } from "@tanstack/react-query";
 import { toastError, toastSuccess } from "@/utils/toast.utils";
 import { TextareaAutosize } from "@/components/ui/textarea-autosize";
+import { createContact } from "@/services/contacts.services";
 
 const formSchema = z.object({
     first_name: z.string().min(1, "First name is required"),
@@ -37,8 +35,8 @@ const ContactForm = () => {
         defaultValues: defaultValues,
     });
 
-    const signUpMutation = useMutation({
-        mutationFn: userSignUp,
+    const createContactMutation = useMutation({
+        mutationFn: createContact,
         onSuccess: () => {
             toastSuccess("Message sent successfully.");
             form.reset(defaultValues);
@@ -49,7 +47,7 @@ const ContactForm = () => {
     });
 
     const onSubmit = (data) => {
-        signUpMutation.mutate({ body: { ...data } })
+        createContactMutation.mutate({ body: { ...data } })
     };
 
     return (
@@ -149,7 +147,7 @@ const ContactForm = () => {
                         </div>
 
                         <div className="flex flex-col items-center gap-4 py-2">
-                            <Button variant="primary" className="w-full rounded-md" type="submit" disabled={signUpMutation.isPending} isLoading={signUpMutation.isPending} >
+                            <Button variant="primary" className="w-full rounded-md" type="submit" disabled={createContactMutation.isPending} isLoading={createContactMutation.isPending} >
                                 Submit
                             </Button>
                         </div>

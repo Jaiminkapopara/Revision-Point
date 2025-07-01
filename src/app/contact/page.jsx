@@ -1,15 +1,11 @@
 "use client"
 
-import React from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import ContactForm from './components/ContactForm';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Mail, PhoneCall } from 'lucide-react';
 
 const Contact = () => {
-
-  const queryclient = useQueryClient();
 
   return (
     <main>

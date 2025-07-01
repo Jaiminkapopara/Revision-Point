@@ -33,6 +33,7 @@ const layout = ({ children }) => {
                             <TabsTrigger variant="primary" value="paper-categories" className="cursor-pointer">Paper Categories</TabsTrigger>
                             <TabsTrigger variant="primary" value="paper-groups" className="cursor-pointer">Paper Groups</TabsTrigger>
                             <TabsTrigger variant="primary" value="academic-papers" className="cursor-pointer">Papers</TabsTrigger>
+                            <TabsTrigger variant="primary" value="contacts" className="cursor-pointer">Contacts</TabsTrigger>
                         </TabsList>
                         {children}
                     </Tabs>
