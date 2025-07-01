@@ -11,12 +11,13 @@ import { toastError, toastSuccess } from "@/utils/toast.utils";
 import { getUserById } from "@/services/user.services";
 import { Button } from "./ui/button";
 import { getInitials } from "@/utils/getInitials.utils";
-import { LogIn, LogOut } from "lucide-react";
+import { LogIn, LogOut, Menu } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useUser } from "@/contexts/UserProvider";
 import { userSignOut } from "@/services/auth.services";
 import { QUERY_KEYS } from "@/utils/constants/query-keys";
 import { cn } from "@/lib/utils";
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "./ui/sheet";
 
 const menuItems = [
   { label: "Home", href: "/" },
@@ -112,7 +113,7 @@ const Navbar = () => {
             )
           })}
         </div>
-        <div className="flex items-center gap-2 justify-center ">
+        <div className="xl:flex hidden items-center gap-2 justify-center ">
           {!user && <Button variant="primary-outline" className="" onClick={() => router.push("/sign-in")}><LogIn /><span className="hidden md:block">Sign In</span></Button>}
           {user && <>
             <Button variant="primary-outline" className="" onClick={handleLogout}><LogOut /><span className="hidden md:block">Sign out</span></Button>
@@ -121,6 +122,43 @@ const Navbar = () => {
           </>}
           <ThemeButton />
         </div>
+
+        <Sheet>
+          <SheetTrigger className="xl:hidden block"><Menu /></SheetTrigger>
+          <SheetContent>
+            <SheetHeader>
+              <SheetTitle><Link href="/"><Image src="/assets/svgs/home/logo-with-name.svg" alt="logo" width={200} height={32} /></Link></SheetTitle>
+              <SheetDescription className="max-h-[calc(100vh-13rem)] overflow-y-auto">
+                <div className="items-start gap-4 p-8 w-full justify-start text-lg font-semibold text-muted-foreground flex flex-col">
+                  {menuItems.map((item) => {
+
+                    const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+
+                    return item.type === "admin" ? (
+                      user?.user_type === "admin" && <Link key={item.label} href={item.href} className={cn("hover:text-blue-primary", isActive && "text-blue-primary")}>{item.label}</Link>
+                    ) : (
+                      <Link key={item.label} href={item.href} className={cn("hover:text-blue-primary", isActive && "text-blue-primary")}>{item.label}</Link>
+                    )
+                  })}
+                </div>
+              </SheetDescription>
+            </SheetHeader>
+            <SheetFooter>
+              <div className="flex flex-col items-center gap-2 justify-center">
+                <div className="flex items-center justify-between gap-2 w-full">
+                  {user && <div className="flex items-center gap-2">
+                    <Button variant="outline" size="" className="rounded-full border-amber-600 text-amber-600 pl-2" isLoading={coinDetailsLoading} absoluteLoader><Image src="/assets/images/coin.png" alt="coin" width={20} height={20} /> {user?.coins}</Button>
+                    <Button variant="outline" size="icon" className="" isLoading={userDetailsLoading} absoluteLoader>{getInitials(user?.user_name)}</Button>
+                  </div>}
+                  <ThemeButton />
+                </div>
+
+                {user && <Button variant="primary-outline" className="w-full" onClick={handleLogout}><LogOut /><span className="hidden md:block">Sign out</span></Button>}
+                {!user && <Button variant="primary-outline" className="w-full" onClick={() => router.push("/sign-in")}><LogIn /><span className="hidden md:block">Sign In</span></Button>}
+              </div>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
       </div>
     </nav>
   );
