@@ -1,3 +1,5 @@
+"use client"
+
 import FeatureCard from "@/app/(app)/components/FeatureCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,11 +21,48 @@ import Testimonial from "./components/Testimonial";
 import OurStarCard from "./components/OurStarCard";
 import { Input } from "@/components/ui/input";
 import QuestionCard from "@/components/QuestionCard";
+import { useQuery } from "@tanstack/react-query";
+import { getLastQuestion } from "@/services/questions.services";
+import { getAllQuestionTopics } from "@/services/questionTopics.services";
+import { QUERY_KEYS as TOPIC_QUERY_KEYS } from "@/app/admin/topics/utils/constants"
+import { useEffect, useMemo } from "react";
+import { toastError } from "@/utils/toast.utils";
 
 export default function Home() {
+
+  const { data: question, isLoading: questionLoading, error: questionError, isError: questionIsError } = useQuery({
+    queryKey: ["lastQuestion"],
+    queryFn: getLastQuestion,
+    select: (data) => data?.data?.result?.[0] || [],
+  })
+
+  const { data: topics, isLoading: topicsLoading, error: topicsError, isError: topicsIsError } = useQuery({
+    queryKey: TOPIC_QUERY_KEYS.TOPICS,
+    queryFn: getAllQuestionTopics,
+    select: data => data?.data?.result
+  })
+
+  console.log("question", question)
+
+  useEffect(() => {
+    if (questionError) {
+      toastError("Error while fetching last question", questionError)
+    }
+    if (topicsError) {
+      toastError("Error while fetching topics", topicsError)
+    }
+  }, [topicsError, questionError])
+
+  const topicOptions = useMemo(() => {
+    if (!topics) return []
+    return topics.map((option) => {
+      return ({ label: option.topic_name, value: option.topic_id })
+    })
+  }, [topics])
+
   return (
     <main className="">
-      <div className="flex flex-col items-center justify-center w-full max-w-7xl mx-auto md:p-10 p-5">
+      <div className="flex flex-col items-center justify-center w-full max-w-7xl mx-auto md:p-10 p-5 overflow-x-hidden">
         <div className="flex items-center justify-between gap-4 w-full xl:flex-row flex-col">
           <div className="flex flex-col items-start justify-center gap-10 md:gap-20 w-full">
             <div className="flex flex-col items-start justify-center gap-4">
@@ -62,7 +101,14 @@ export default function Home() {
             />
           </div>
         </div>
-        <ShowcaseQuestion data={SHOWCASE_QUESTIONS[0]} />
+        {(topicsIsError || questionIsError || questionLoading || topicsLoading)
+          ? <ShowcaseQuestion data={SHOWCASE_QUESTIONS[0]} />
+          : <div className="flex items-center justify-center pt-10 relative w-full">
+            <Image src="/assets/images/spring-red-doodle-1.png" alt="Spring Red Doodle" width={300} height={300} className="absolute lg:-top-10 lg:-left-10 -top-30 -left-20 lg:z-0 z-10" />
+            <Image src="/assets/images/spring-red-doodle-2.png" alt="Spring Red Doodle" width={400} height={300} className="absolute lg:-bottom-50 lg:-right-10 -bottom-50 -right-30 lg:z-0 z-10" />
+            <QuestionCard key={question.questionId} data={question} topicOptions={topicOptions} hasSubscription />
+          </div>
+        }
         <div className="w-full md:my-20 my-10">
           <h2 className="text-3xl font-bold text-center mb-8 text-blue-secondary dark:text-white">
             What We Offer
@@ -148,7 +194,7 @@ export default function Home() {
           </div>
           <div className="w-full grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 justify-items-stretch">
             {OUR_STARS.map((item, index) => (
-              <OurStarCard key={index} data={item}/>
+              <OurStarCard key={index} data={item} />
             ))}
           </div>
           <div className="flex gap-4 justify-between items-center w-full">

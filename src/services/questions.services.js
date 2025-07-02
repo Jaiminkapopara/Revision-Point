@@ -36,6 +36,15 @@ export const getQuestionById = async (data) => {
     }
 }
 
+export const getLastQuestion = async (data) => {
+    try {
+        const response = await api.get(`/questions/last`);
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}
+
 export const createQuestion = async (data) => {
     try {
         const response = await api.post(`/questions/`, data.body, {
