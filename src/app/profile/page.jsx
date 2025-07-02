@@ -3,7 +3,7 @@ import React from 'react'
 
 const ProfilePage = () => {
 
-  redirect("/profile/dashboard");
+  redirect("/profile/papers");
 
   return (
     <div className="min-h-screen w-full">

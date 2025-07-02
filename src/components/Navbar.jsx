@@ -29,7 +29,7 @@ const menuItems = [
   { label: "Blogs", href: "/blogs" },
   { label: "Games", href: "/games" },
   { label: "Contact", href: "/contact" },
-  { label: "Profile", href: "/profile" },
+  { label: "Profile", href: "/profile", type: "login" },
   { label: "Admin", href: "/admin", type: "admin" },
 ]
 
@@ -109,7 +109,11 @@ const Navbar = () => {
             return item.type === "admin" ? (
               user?.user_type === "admin" && <Link key={item.label} href={item.href} className={cn("hover:text-blue-primary", isActive && "text-blue-primary")}>{item.label}</Link>
             ) : (
-              <Link key={item.label} href={item.href} className={cn("hover:text-blue-primary", isActive && "text-blue-primary")}>{item.label}</Link>
+              item.type === "login" ? (
+                user && <Link key={item.label} href={item.href} className={cn("hover:text-blue-primary", isActive && "text-blue-primary")}>{item.label}</Link>
+              ) : (
+                <Link key={item.label} href={item.href} className={cn("hover:text-blue-primary", isActive && "text-blue-primary")}>{item.label}</Link>
+              )
             )
           })}
         </div>
@@ -137,7 +141,11 @@ const Navbar = () => {
                     return item.type === "admin" ? (
                       user?.user_type === "admin" && <Link key={item.label} href={item.href} className={cn("hover:text-blue-primary", isActive && "text-blue-primary")}>{item.label}</Link>
                     ) : (
-                      <Link key={item.label} href={item.href} className={cn("hover:text-blue-primary", isActive && "text-blue-primary")}>{item.label}</Link>
+                      item.type === "login" ? (
+                        user && <Link key={item.label} href={item.href} className={cn("hover:text-blue-primary", isActive && "text-blue-primary")}>{item.label}</Link>
+                      ) : (
+                        <Link key={item.label} href={item.href} className={cn("hover:text-blue-primary", isActive && "text-blue-primary")}>{item.label}</Link>
+                      )
                     )
                   })}
                 </div>
