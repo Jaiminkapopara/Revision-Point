@@ -62,7 +62,7 @@ const Games = () => {
               className="w-40"
               options={GAME_LEVEL}
               placeholder=""
-              value={GAME_LEVEL.find((option) => option.value === level)}
+              value={GAME_LEVEL.find((option) => option.value === level.value)}
               onChange={(option) => {
                 setLevel(option)
               }}
