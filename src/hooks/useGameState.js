@@ -1,7 +1,7 @@
 import { generateQuestions } from '@/lib/mathQustions';
 import React, { useEffect, useRef, useState } from 'react'
 
-const useGameState = () => {
+const useGameState = ({ minRange, maxRange }) => {
 
     const [state, setState] = useState({
         screen: 'category',
@@ -19,7 +19,7 @@ const useGameState = () => {
 
     // Handle category selection
     const selectCategory = (category) => {
-        const questions = generateQuestions(category, state.totalQuestions);
+        const questions = generateQuestions(category, state.totalQuestions, { minRange, maxRange });
         setState({
             ...state,
             screen: 'game',
@@ -87,29 +87,10 @@ const useGameState = () => {
         const bonusCoins = state.correctAnswers === state.totalQuestions ? 10 : 0;
         const totalCoins = baseCoins + bonusCoins;
 
-        //   await apiRequest("POST", "/api/coins/add", {
-        //     userId: "current-user", // In a real app, this would be the actual user ID
-        //     coinsEarned: totalCoins,
-        //   });
-
         setState((prev) => ({
             ...prev,
             coinsClaimed: true,
         }));
-
-        //   toast({
-        //     title: "Coins Claimed!",
-        //     description: `${totalCoins} coins have been added to your account.`,
-        //     variant: "default",
-        //   });
-        // } catch (error) {
-        //   console.error("Failed to claim coins:", error);
-        //   toast({
-        //     title: "Failed to claim coins",
-        //     description: "Please try again later.",
-        //     variant: "destructive",
-        //   });
-        // }
     };
 
     // Reset the game

@@ -55,58 +55,58 @@ function generateOptions(answer, count, category) {
 }
 
 // Generate a single question based on category
-export function generateQuestion(category) {
+export function generateQuestion(category, { minRange, maxRange }) {
   let num1, num2, question, answer;
   
   switch(category) {
     case 'addition':
-      num1 = getRandomNumber(1, 50);
-      num2 = getRandomNumber(1, 50);
+      num1 = getRandomNumber(minRange, maxRange);
+      num2 = getRandomNumber(minRange, maxRange);
       question = `What is ${num1} + ${num2}?`;
       answer = num1 + num2;
       break;
       
     case 'subtraction':
-      num1 = getRandomNumber(51, 100);
-      num2 = getRandomNumber(1, 50);
+      num1 = getRandomNumber(minRange, maxRange);
+      num2 = getRandomNumber(minRange, maxRange);
       question = `What is ${num1} - ${num2}?`;
       answer = num1 - num2;
       break;
       
     case 'multiplication':
-      num1 = getRandomNumber(1, 12);
-      num2 = getRandomNumber(1, 12);
+      num1 = getRandomNumber(minRange, maxRange);
+      num2 = getRandomNumber(minRange, maxRange);
       question = `What is ${num1} × ${num2}?`;
       answer = num1 * num2;
       break;
       
     case 'division':
-      num2 = getRandomNumber(1, 10);
-      answer = getRandomNumber(1, 10);
+      num2 = getRandomNumber(minRange, maxRange);
+      answer = getRandomNumber(minRange, maxRange);
       num1 = num2 * answer;
       question = `What is ${num1} ÷ ${num2}?`;
       break;
       
     case 'squares':
-      num1 = getRandomNumber(1, 12);
+      num1 = getRandomNumber(minRange, maxRange);
       question = `What is ${num1}²?`;
       answer = num1 * num1;
       break;
       
     case 'squareRoots':
-      answer = getRandomNumber(1, 10);
+      answer = getRandomNumber(minRange, maxRange);
       num1 = answer * answer;
       question = `What is √${num1}?`;
       break;
       
     case 'halves':
-      num1 = getRandomNumber(2, 50) * 2;
+      num1 = getRandomNumber(minRange, maxRange) * 2;
       question = `What is half of ${num1}?`;
       answer = num1 / 2;
       break;
       
     case 'doubles':
-      num1 = getRandomNumber(1, 50);
+      num1 = getRandomNumber(minRange, maxRange);
       question = `What is double ${num1}?`;
       answer = num1 * 2;
       break;
@@ -115,11 +115,11 @@ export function generateQuestion(category) {
       // Pick a random category other than mixed
       const categories = ['addition', 'subtraction', 'multiplication', 'division', 'squares', 'squareRoots', 'halves', 'doubles'];
       const randomCategory = categories[Math.floor(Math.random() * categories.length)];
-      return generateQuestion(randomCategory);
+      return generateQuestion(randomCategory, { minRange, maxRange });
       
     default:
-      num1 = getRandomNumber(1, 10);
-      num2 = getRandomNumber(1, 10);
+      num1 = getRandomNumber(minRange, maxRange);
+      num2 = getRandomNumber(minRange, maxRange);
       question = `What is ${num1} + ${num2}?`;
       answer = num1 + num2;
   }
@@ -136,10 +136,10 @@ export function generateQuestion(category) {
 }
 
 // Generate a set of questions
-export function generateQuestions(category, count) {
+export function generateQuestions(category, count, { minRange, maxRange }) {
   const questions = [];
   for (let i = 0; i < count; i++) {
-    questions.push(generateQuestion(category));
+    questions.push(generateQuestion(category, { minRange, maxRange }));
   }
   return questions;
 }

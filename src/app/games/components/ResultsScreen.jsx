@@ -81,7 +81,7 @@ const ResultsScreen = ({
               {coinsClaimed ? '✓ Claimed!' : <div className="flex items-center justify-center gap-2"><BadgeDollarSign className='text-amber-400' /> Claim Coins</div>}
             </Button>
 
-            <Button
+            {/* <Button
               onClick={onRetry}
               variant="outline"
               borderColor="green"
@@ -89,7 +89,7 @@ const ResultsScreen = ({
               disabled={isSubmitting}
             >
               <Repeat /> Play Again
-            </Button>
+            </Button> */}
 
             <Button
               onClick={onBackToCategories}
