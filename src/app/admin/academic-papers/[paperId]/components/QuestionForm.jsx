@@ -54,9 +54,10 @@ const schema = z.object({
         sequenceNumber: z.number().nonnegative(),
       }),
     ),
-  equation: z.custom(),
+  // equation: z.custom(),
   hint: z.string().min(1, "Hint is required"),
   solutionImage: z.custom(),
+  solutionText: z.string(), 
   topics: z.array(z.string()).min(1, "At least one topic is required"),
   timeLimit: z.number().min(0).min(1, "Time Limit is required"),
   questionLevel: z.string().min(1, "question level is required"),
@@ -70,9 +71,10 @@ const defaultValues = {
   questionImage: "",
   options: [],
   fillInBlanks: [],
-  equation: "",
+  // equation: "",
   hint: "",
   solutionImage: "",
+  solutionText: "",
   topics: [],
   timeLimit: 10,
   questionLevel: "moderate",
@@ -586,7 +588,7 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
                 </Card>}
 
                 {/* Equation Section */}
-                <Card>
+                {/* <Card>
                   <CardHeader>
                     <CardTitle>Equation</CardTitle>
                   </CardHeader>
@@ -649,14 +651,14 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
                       )}
                     />
                   </CardContent>
-                </Card>
+                </Card> */}
 
                 {/* Solution Section */}
                 <Card>
                   <CardHeader>
                     <CardTitle>Solution</CardTitle>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="space-y-4">
                     <FormField
                       control={form.control}
                       name="solutionImage"
@@ -716,6 +718,19 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
                         </FormItem>
                       )}
                     />
+                    <FormField
+                          control={form.control}
+                          name={`solutionText`}
+                          render={({ field }) => (
+                            <FormItem className="w-full">
+                              <FormLabel>Solution Text</FormLabel>
+                              <FormControl>
+                                <Input placeholder={`Enter Solution Text`} {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
                   </CardContent>
                 </Card>
 

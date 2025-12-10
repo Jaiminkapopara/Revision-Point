@@ -71,7 +71,7 @@ const QuestionCard = ({
     answer,
     questionLevel = null,
     hint = "No hint available",
-    equation = "No equation available",
+    // equation = "No equation available",
     timeLimit = 60, // Default 60 seconds
     isFreePaper = false,
     hasSubscription = false,
@@ -470,7 +470,7 @@ const QuestionCard = ({
                             </Popover>
 
                             {/* equation */}
-                            <Popover>
+                            {/* <Popover>
                                 <Tooltip content="Equation">
                                     <PopoverTrigger asChild>
                                         <Button
@@ -501,7 +501,7 @@ const QuestionCard = ({
                                         </div>
                                     </div>
                                 </PopoverContent>
-                            </Popover>
+                            </Popover> */}
 
                             {/* bookmark */}
                             <Tooltip content={bookmarked ? "Remove bookmark" : "Add bookmark"}>
@@ -685,10 +685,10 @@ const QuestionCard = ({
                     <TabsContent value="answer" className="mt-0 space-y-4">
                         {isFreePaper || hasSubscription || isPreview || isReviewMode ? (
                             <div className="prose dark:prose-invert max-w-none">
-                                <div className={"relative w-full max-w-2lg mx-auto"}>
+                                <div className={"relative w-full max-w-2lg mx-auto space-y-4"}>
                                     {/* Show a loading placeholder while the image loads */}
 
-                                    <Image
+                                    {data.solutionImage && <Image
                                         src={
                                             isPreview && data?.solutionImage?.[0]
                                                 ? URL.createObjectURL(data.solutionImage[0])
@@ -701,7 +701,9 @@ const QuestionCard = ({
                                         className="w-full h-auto object-contain rounded-lg shadow-lg"
                                         // onLoadingComplete={() => setLoading(false)}
                                         priority // Loads the image faster
-                                    />
+                                    />}
+
+                                    <div className="text-md">{data?.solutionText}</div>
                                 </div>
                             </div>
                         ) : (
