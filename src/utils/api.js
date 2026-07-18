@@ -34,17 +34,15 @@ export const api = axios.create({
 });
 
 // Request Interceptor
-api.interceptors.request.use(async (config) => {
+api.interceptors.request.use((config) => {
     try {
-        // const token = await waitForToken();
-        const userData = getCookie("user");
-
-        // if (token) {
-        //     config.headers.Authorization = token;
-        if (userData) config.headers["user"] = userData;
-        // }
+        // The app and API are on different sites in production, so the auth
+        // cookie is a blocked third-party cookie. We send the token in the
+        // Authorization header instead, which works in every browser.
+        const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+        if (token) config.headers.Authorization = `Bearer ${token}`;
     } catch (error) {
-        console.error("Failed to attach token:", error);
+        console.error("Failed to attach auth token:", error);
     }
     return config;
 }, (error) => Promise.reject(error));

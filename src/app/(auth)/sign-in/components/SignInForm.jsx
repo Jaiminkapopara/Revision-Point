@@ -48,10 +48,14 @@ const SignInForm = () => {
     const signInMutation = useMutation({
         mutationFn: userSignIn,
         onSuccess: (data) => {
+            const { token, ...userData } = data.data.result || {};
             toastSuccess("SignIn successful.");
             form.reset(defaultValues);
-            setUser(data.data.result)
-            localStorage.setItem("user", JSON.stringify(data.data.result));
+            setUser(userData)
+            localStorage.setItem("user", JSON.stringify(userData));
+            // Store the token so the api interceptor can send it as a Bearer
+            // header (the auth cookie is blocked cross-site in production).
+            if (token) localStorage.setItem("token", token);
             router.replace("/")
         },
         onError: (error) => {
