@@ -84,3 +84,25 @@ export const updateQuestionStatus = async (data) => {
         throw handleApiError(error);
     }
 }
+
+export const bulkCreateQuestions = async (data) => {
+    try {
+        const response = await api.post(`/questions/bulk/${data.paperId}`, data.body, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+        return { success: true, data: response.data };
+    } catch (error) {
+        // Preserve the structured validation payload so the dialog can list
+        // exactly which rows to fix.
+        const responseData = error?.response?.data;
+        throw {
+            success: false,
+            message: responseData?.message || responseData?.error || "Something went wrong while importing the CSV.",
+            errors: Array.isArray(responseData?.errors) ? responseData.errors : [],
+            totalRows: responseData?.totalRows ?? 0,
+            status: error?.response?.status || 500,
+        };
+    }
+}

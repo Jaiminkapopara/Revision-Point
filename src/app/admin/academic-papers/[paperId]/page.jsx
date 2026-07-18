@@ -4,8 +4,9 @@ import { TabsContent } from '@/components/ui/tabs'
 import { useEffect, useMemo, useState } from 'react'
 import QuestionForm from './components/QuestionForm'
 import QuestionList from './sections/QuestionList'
+import BulkUploadQuestionsDialog from './components/BulkUploadQuestionsDialog'
 import { Button } from '@/components/ui/button'
-import { Plus } from 'lucide-react'
+import { Plus, Upload } from 'lucide-react'
 import { Separator } from '@/components/ui/separator'
 import { toastError } from '@/utils/toast.utils'
 import { useParams } from 'next/navigation'
@@ -22,6 +23,7 @@ const page = () => {
   const [showQuestionForm, setShowQuestionForm] = useState(false)
   const [selectedQuestion, setSelectedQuestion] = useState(null)
   const [isQuestionEdit, setIsQuestionEdit] = useState(false)
+  const [showBulkUpload, setShowBulkUpload] = useState(false)
 
   const { data: topics, isLoading: topicsLoading, error: topicsError } = useQuery({
     queryKey: TOPIC_QUERY_KEYS.TOPICS,
@@ -76,8 +78,15 @@ const page = () => {
         onHide={handleCloseQuestionForm}
         selectedData={selectedQuestion}
       />
+      <BulkUploadQuestionsDialog
+        currentPaperId={paperId}
+        isOpen={showBulkUpload}
+        onHide={() => setShowBulkUpload(false)}
+        topicOptions={topicOptions}
+      />
       <div className='space-y-1'>
         <div className='flex justify-end gap-2'>
+          <Button variant="add" onClick={() => setShowBulkUpload(true)}><Upload size={16} />Bulk Upload (CSV)</Button>
           <Button variant="add" onClick={handleOpenQuestionForm}><Plus size={16} />Add Question</Button>
         </div>
         <Separator />
