@@ -1,0 +1,3 @@
+﻿question_type,question_text,question_image,difficulty_level,marks,time_limit,topics,option_1,option_1_image,option_2,option_2_image,option_3,option_3_image,option_4,option_4_image,option_5,option_5_image,option_6,option_6_image,correct_options,answers,solution_text,solution_image,hint
+mcq,What is 2 + 2?,,easy,1,30,Replace With Your Topic,3,,4,,5,,6,,,,,,2,,2 + 2 = 4,,Add the two numbers.
+fill_in_blank,The capital of France is ____.,,moderate,2,45,Replace With Your Topic,,,,,,,,,,,,,,Paris,Paris is the capital of France.,,It starts with P.

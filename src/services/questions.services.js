@@ -91,6 +91,9 @@ export const bulkCreateQuestions = async (data) => {
             headers: {
                 'Content-Type': 'multipart/form-data',
             },
+            // Larger zips can take a while to upload and then to process server-side.
+            timeout: 5 * 60 * 1000,
+            ...(data.onUploadProgress ? { onUploadProgress: data.onUploadProgress } : {}),
         });
         return { success: true, data: response.data };
     } catch (error) {

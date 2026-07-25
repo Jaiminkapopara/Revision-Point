@@ -7,43 +7,29 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { FileInput, FileUploader, FileUploaderContent, FileUploaderItem } from '@/components/ui/file-upload'
 import { Input } from '@/components/ui/input'
-import { AlertCircle, Check, Copy, Download, FileSpreadsheet, FileText, Search, UploadCloud } from 'lucide-react'
+import { AlertCircle, Check, Copy, Download, FileArchive, FileSpreadsheet, FileText, Search, UploadCloud } from 'lucide-react'
 import { toastSuccess, ToastWarning } from '@/utils/toast.utils'
 import { bulkCreateQuestions } from '@/services/questions.services'
 import { QUERY_KEYS } from '../utils/constants'
 
-// Must match the columns the backend expects (order is used for the template).
-const CSV_HEADERS = [
-  "question_type",
-  "question_text",
-  "difficulty_level",
-  "marks",
-  "time_limit",
-  "topics",
-  "option_1",
-  "option_2",
-  "option_3",
-  "option_4",
-  "option_5",
-  "option_6",
-  "correct_options",
-  "answers",
-  "solution_text",
-  "hint",
-]
+// Mirrors the backend BULK_IMPORT_LIMITS.MAX_UPLOAD_BYTES (kept in sync manually).
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 // Documentation shown in the format guide table.
 const CSV_COLUMNS = [
   { name: "question_type", req: "Required", tone: "req", format: "mcq or fill_in_blank", notes: "The kind of question." },
-  { name: "question_text", req: "Required", tone: "req", format: "Text (max 255 chars)", notes: "The question itself." },
+  { name: "question_text", req: "Text/Image", tone: "req", format: "Text (max 255 chars)", notes: "Give the question as text OR as an image — not both." },
+  { name: "question_image", req: "Text/Image", tone: "img", format: "Image filename", notes: "Filename of an image inside the zip (e.g. diagram1.png)." },
   { name: "difficulty_level", req: "Optional", tone: "opt", format: "easy / moderate / hard", notes: "Defaults to moderate if left empty." },
   { name: "marks", req: "Required", tone: "req", format: "Whole number, 1 or more", notes: "Marks awarded for the question." },
   { name: "time_limit", req: "Optional", tone: "opt", format: "Whole number (seconds)", notes: "Per-question countdown." },
   { name: "topics", req: "Required", tone: "req", format: "Topic names separated by |", notes: "Each topic must already exist under the Topics tab." },
-  { name: "option_1 … option_6", req: "MCQ only", tone: "mcq", format: "Text", notes: "At least 2 for MCQ. Leave empty for fill-in-blank." },
-  { name: "correct_options", req: "MCQ only", tone: "mcq", format: "Option numbers separated by | (e.g. 1|3)", notes: "Which option columns are correct." },
+  { name: "option_1 … option_6", req: "MCQ", tone: "mcq", format: "Text", notes: "At least 2 options for MCQ. Leave empty for fill-in-blank." },
+  { name: "option_1_image … option_6_image", req: "MCQ", tone: "img", format: "Image filename", notes: "Image option. Each slot is text OR image, not both." },
+  { name: "correct_options", req: "MCQ", tone: "mcq", format: "Option numbers separated by | (e.g. 1|3)", notes: "Which option slots are correct (image options allowed)." },
   { name: "answers", req: "Fill only", tone: "fill", format: "Answers separated by |", notes: "In blank order. Leave empty for MCQ." },
-  { name: "solution_text", req: "Optional", tone: "opt", format: "Text", notes: "Optional worked solution." },
+  { name: "solution_text", req: "Optional", tone: "opt", format: "Text", notes: "Optional worked solution (text and/or image)." },
+  { name: "solution_image", req: "Optional", tone: "img", format: "Image filename", notes: "Optional solution image inside the zip." },
   { name: "hint", req: "Optional", tone: "opt", format: "Text (max 255 chars)", notes: "Optional hint for students." },
 ]
 
@@ -52,18 +38,17 @@ const toneClasses = {
   opt: "bg-muted text-muted-foreground",
   mcq: "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-400",
   fill: "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-400",
+  img: "bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-400",
 }
 
-// Quote a CSV cell only when it contains a comma, quote or newline.
-const toCsvCell = (value) => {
-  const text = String(value ?? "")
-  if (/[",\n\r]/.test(text)) {
-    return `"${text.replace(/"/g, '""')}"`
-  }
-  return text
+const formatBytes = (bytes) => {
+  if (!bytes) return "0 B"
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-const toCsvRow = (cells) => cells.map(toCsvCell).join(",")
+const isZipFile = (file) => !!file && (/\.zip$/i.test(file.name) || file.type === "application/zip" || file.type === "application/x-zip-compressed")
 
 const BulkUploadQuestionsDialog = ({ currentPaperId, isOpen, onHide, topicOptions = [] }) => {
 
@@ -71,6 +56,7 @@ const BulkUploadQuestionsDialog = ({ currentPaperId, isOpen, onHide, topicOption
   const [files, setFiles] = useState([])
   const [topicSearch, setTopicSearch] = useState("")
   const [copiedValue, setCopiedValue] = useState(null)
+  const [progress, setProgress] = useState(0)
 
   const filteredTopics = topicOptions.filter((topic) =>
     topic.label.toLowerCase().includes(topicSearch.trim().toLowerCase())
@@ -112,59 +98,51 @@ const BulkUploadQuestionsDialog = ({ currentPaperId, isOpen, onHide, topicOption
     setFiles([])
     setTopicSearch("")
     setCopiedValue(null)
+    setProgress(0)
     mutation.reset()
     onHide()
+  }
+
+  // Don't allow closing (X / Esc / outside) while an import is in flight.
+  const handleOpenChange = (open) => {
+    if (!open) {
+      if (mutation.isPending) return
+      handleClose()
+    }
   }
 
   const handleImport = () => {
     const file = files?.[0]
     if (!file) {
-      ToastWarning("Please choose a CSV file to upload")
+      ToastWarning("Please choose a .csv or .zip file to upload")
       return
     }
+    setProgress(0)
     const formData = new FormData()
     formData.append("file", file)
-    mutation.mutate({ paperId: currentPaperId, body: formData })
-  }
-
-  const downloadTemplate = () => {
-    const sampleTopic = topicOptions?.[0]?.label || "Addition"
-    const sampleTopicsFill = topicOptions?.length >= 2
-      ? `${topicOptions[0].label}|${topicOptions[1].label}`
-      : (topicOptions?.[0]?.label || "Geography|Capitals")
-
-    const exampleMcq = [
-      "mcq", "What is 2 + 2?", "easy", "1", "30", sampleTopic,
-      "3", "4", "5", "6", "", "",
-      "2", "", "2 + 2 = 4", "Add the two numbers together.",
-    ]
-    const exampleFill = [
-      "fill_in_blank", "The capital of France is ____.", "moderate", "2", "45", sampleTopicsFill,
-      "", "", "", "", "", "",
-      "", "Paris", "Paris is the capital of France.", "It starts with the letter P.",
-    ]
-
-    const csv = [toCsvRow(CSV_HEADERS), toCsvRow(exampleMcq), toCsvRow(exampleFill)].join("\r\n")
-    const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement("a")
-    anchor.href = url
-    anchor.download = "questions-template.csv"
-    document.body.appendChild(anchor)
-    anchor.click()
-    document.body.removeChild(anchor)
-    URL.revokeObjectURL(url)
+    mutation.mutate({
+      paperId: currentPaperId,
+      body: formData,
+      onUploadProgress: (event) => {
+        if (event?.total) setProgress(Math.round((event.loaded / event.total) * 100))
+      },
+    })
   }
 
   const errorList = Array.isArray(mutation.error?.errors) ? mutation.error.errors : []
+  const fileErrors = errorList.filter((e) => e?.scope === "file" || e?.row == null)
+  const rowErrors = errorList.filter((e) => e?.scope === "row" && e?.row != null)
+  const selectedFile = files?.[0]
+  // Once bytes are fully uploaded the server is validating/saving.
+  const isProcessing = mutation.isPending && progress >= 100
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent size="4xl" stopOutsideClick={true} aria-describedby={undefined}>
         <DialogHeader className='flex-row items-center gap-2 justify-between p-4 border-b'>
           <DialogTitle className="flex items-center gap-2">
             <FileSpreadsheet size={20} className="text-blue-primary" />
-            Bulk Upload Questions (CSV)
+            Bulk Upload Questions
           </DialogTitle>
         </DialogHeader>
 
@@ -173,37 +151,56 @@ const BulkUploadQuestionsDialog = ({ currentPaperId, isOpen, onHide, topicOption
           {/* Intro */}
           <div className="text-sm text-muted-foreground space-y-1">
             <p className="mb-0">
-              Import many questions at once instead of adding them one by one. Upload a <span className="font-semibold text-foreground">.csv</span> file
-              that matches the format below. The whole file is checked first — if anything is wrong,
-              <span className="font-semibold text-foreground"> nothing is saved</span> and you'll see exactly what to fix.
+              Import many questions at once instead of adding them one by one. The whole file is checked first —
+              if anything is wrong, <span className="font-semibold text-foreground">nothing is saved</span> and you'll see exactly what to fix.
             </p>
             <p className="mb-0">
-              Note: CSV import is for <span className="font-medium text-foreground">text-based</span> questions. For image questions, options or
-              solutions, use “Add Question”.
+              Upload a <span className="font-semibold text-foreground">.csv</span> for text-only questions, or a
+              <span className="font-semibold text-foreground"> .zip</span> (a CSV plus your image files) to include images.
             </p>
           </div>
 
-          {/* Steps + template download */}
+          {/* Steps + downloads */}
           <div className="rounded-lg border bg-muted/40 p-4 space-y-3">
             <ol className="text-sm text-muted-foreground list-decimal list-inside space-y-1">
-              <li>Download the template (it includes two example rows).</li>
+              <li>Download a starting file below.</li>
               <li>Fill in one question per row and delete the example rows.</li>
-              <li>Upload the file below and click <span className="font-medium text-foreground">Import Questions</span>.</li>
+              <li>For images, put each image's <span className="font-medium text-foreground">filename</span> in an image column and add the image files to the zip.</li>
+              <li>Upload the file and click <span className="font-medium text-foreground">Import Questions</span>.</li>
             </ol>
-            <Button type="button" variant="outline" onClick={downloadTemplate}>
-              <Download size={16} /> Download CSV Template
-            </Button>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild type="button" variant="outline">
+                <a href="/bulk-import-template.csv" download>
+                  <FileText size={16} /> CSV template (text only)
+                </a>
+              </Button>
+              <Button asChild type="button" variant="outline">
+                <a href="/bulk-import-sample.zip" download>
+                  <FileArchive size={16} /> Sample ZIP (with images)
+                </a>
+              </Button>
+            </div>
+          </div>
+
+          {/* How images work */}
+          <div className="rounded-lg border border-teal-200 bg-teal-50/60 dark:border-teal-500/25 dark:bg-teal-500/10 p-3 text-sm text-muted-foreground">
+            <p className="mb-1 font-semibold text-foreground">Adding images</p>
+            <p className="mb-0">
+              Put the image <span className="font-medium text-foreground">filename</span> (e.g. <span className="font-mono text-foreground">diagram1.png</span>) in the relevant
+              image column, and include that file anywhere inside the <span className="font-medium text-foreground">.zip</span>. Supported: PNG, JPG, GIF, WEBP (max 5MB each).
+              Filenames must be unique, and each question or option is <span className="font-medium text-foreground">either text or image</span>, not both.
+            </p>
           </div>
 
           {/* Format guide */}
           <div className="space-y-2">
-            <h4 className="text-sm font-semibold text-foreground mb-0">Required format</h4>
+            <h4 className="text-sm font-semibold text-foreground mb-0">Columns</h4>
             <div className="overflow-x-auto rounded-lg border">
               <table className="w-full text-sm text-left border-collapse">
                 <thead className="bg-muted text-muted-foreground">
                   <tr>
                     <th className="px-3 py-2 font-medium whitespace-nowrap">Column</th>
-                    <th className="px-3 py-2 font-medium whitespace-nowrap">Required</th>
+                    <th className="px-3 py-2 font-medium whitespace-nowrap">Use</th>
                     <th className="px-3 py-2 font-medium whitespace-nowrap">Format</th>
                     <th className="px-3 py-2 font-medium">Notes</th>
                   </tr>
@@ -286,7 +283,7 @@ const BulkUploadQuestionsDialog = ({ currentPaperId, isOpen, onHide, topicOption
 
           {/* Upload */}
           <div className="space-y-2">
-            <h4 className="text-sm font-semibold text-foreground mb-0">Upload your CSV</h4>
+            <h4 className="text-sm font-semibold text-foreground mb-0">Upload your file</h4>
             <FileUploader
               value={files}
               onValueChange={setFiles}
@@ -295,9 +292,12 @@ const BulkUploadQuestionsDialog = ({ currentPaperId, isOpen, onHide, topicOption
                 accept: {
                   "text/csv": [".csv"],
                   "application/vnd.ms-excel": [".csv"],
+                  "application/zip": [".zip"],
+                  "application/x-zip-compressed": [".zip"],
+                  "application/octet-stream": [".csv", ".zip"],
                 },
                 maxFiles: 1,
-                maxSize: 5 * 1024 * 1024, // 5MB
+                maxSize: MAX_UPLOAD_BYTES,
                 multiple: false,
               }}
             >
@@ -307,17 +307,18 @@ const BulkUploadQuestionsDialog = ({ currentPaperId, isOpen, onHide, topicOption
                     <UploadCloud size={22} />
                   </div>
                   <p className="mt-2 text-sm text-muted-foreground mb-0">
-                    <span className="font-semibold text-foreground">Drag &apos;n&apos; drop your CSV here</span>
+                    <span className="font-semibold text-foreground">Drag &apos;n&apos; drop your .csv or .zip here</span>
                   </p>
-                  <p className="text-xs text-muted-foreground mb-0">Click to browse (.csv only, up to 5MB)</p>
+                  <p className="text-xs text-muted-foreground mb-0">Click to browse (.csv or .zip, up to 50MB)</p>
                 </div>
               </FileInput>
               {files?.length > 0 && (
                 <FileUploaderContent>
                   {files.map((file, index) => (
                     <FileUploaderItem key={index} index={index} className="h-8 pl-2">
-                      <FileText size={14} className="shrink-0" />
+                      {isZipFile(file) ? <FileArchive size={14} className="shrink-0" /> : <FileText size={14} className="shrink-0" />}
                       <span className="truncate text-sm">{file.name}</span>
+                      <span className="text-xs text-muted-foreground shrink-0">({formatBytes(file.size)})</span>
                     </FileUploaderItem>
                   ))}
                 </FileUploaderContent>
@@ -325,27 +326,52 @@ const BulkUploadQuestionsDialog = ({ currentPaperId, isOpen, onHide, topicOption
             </FileUploader>
           </div>
 
+          {/* Upload / processing progress */}
+          {mutation.isPending && (
+            <div className="space-y-1">
+              <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-blue-primary to-indigo-600 transition-all duration-200"
+                  style={{ width: `${isProcessing ? 100 : progress}%` }}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground mb-0">
+                {isProcessing ? "Processing images and saving…" : `Uploading… ${progress}%`}
+              </p>
+            </div>
+          )}
+
           {/* Error report */}
           {mutation.isError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 dark:border-red-500/30 dark:bg-red-500/10 p-4 space-y-2">
+            <div className="rounded-lg border border-red-200 bg-red-50 dark:border-red-500/30 dark:bg-red-500/10 p-4 space-y-3">
               <div className="flex items-start gap-2 text-red-700 dark:text-red-400">
                 <AlertCircle size={18} className="mt-0.5 shrink-0" />
                 <p className="text-sm font-medium mb-0">
                   {mutation.error?.message || "Import failed. No questions were saved."}
                 </p>
               </div>
-              {errorList.length > 0 && (
-                <div className="max-h-56 overflow-y-auto rounded-md border border-red-100 bg-background dark:border-red-500/20">
-                  <ul className="divide-y divide-red-50 dark:divide-red-500/10 text-sm">
-                    {errorList.map((item, index) => (
-                      <li key={index} className="px-3 py-2 flex gap-2">
-                        {item?.row != null && (
+
+              {fileErrors.length > 0 && (
+                <ul className="text-sm text-foreground list-disc list-inside space-y-1">
+                  {fileErrors.map((item, index) => (
+                    <li key={`f-${index}`}>{item?.message}</li>
+                  ))}
+                </ul>
+              )}
+
+              {rowErrors.length > 0 && (
+                <div className="space-y-1">
+                  <p className="text-xs font-medium text-red-700 dark:text-red-400 mb-0">Problems by row (row numbers match your spreadsheet):</p>
+                  <div className="max-h-56 overflow-y-auto rounded-md border border-red-100 bg-background dark:border-red-500/20">
+                    <ul className="divide-y divide-red-50 dark:divide-red-500/10 text-sm">
+                      {rowErrors.map((item, index) => (
+                        <li key={`r-${index}`} className="px-3 py-2 flex gap-2">
                           <span className="shrink-0 font-medium text-red-600 dark:text-red-400 whitespace-nowrap">Row {item.row}:</span>
-                        )}
-                        <span className="text-foreground">{item?.message}</span>
-                      </li>
-                    ))}
-                  </ul>
+                          <span className="text-foreground">{item?.message}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               )}
             </div>
@@ -363,7 +389,7 @@ const BulkUploadQuestionsDialog = ({ currentPaperId, isOpen, onHide, topicOption
             onClick={handleImport}
             disabled={mutation.isPending || files?.length === 0}
             isLoading={mutation.isPending}
-            loadingText="Importing..."
+            loadingText={isProcessing ? "Processing…" : "Importing…"}
           >
             <UploadCloud size={16} /> Import Questions
           </Button>

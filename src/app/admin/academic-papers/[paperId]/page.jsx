@@ -86,7 +86,7 @@ const page = () => {
       />
       <div className='space-y-1'>
         <div className='flex justify-end gap-2'>
-          <Button variant="add" onClick={() => setShowBulkUpload(true)}><Upload size={16} />Bulk Upload (CSV)</Button>
+          <Button variant="add" onClick={() => setShowBulkUpload(true)}><Upload size={16} />Bulk Upload</Button>
           <Button variant="add" onClick={handleOpenQuestionForm}><Plus size={16} />Add Question</Button>
         </div>
         <Separator />
