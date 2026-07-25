@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Chip } from "./ui/chip";
+import { MathText } from "./ui/math-text";
 import { ConfettiButton } from "./ui/magic-ui/confetti";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -464,7 +465,7 @@ const QuestionCard = ({
                                     <div className="space-y-2">
                                         <h4 className="font-medium">Hint</h4>
                                         <p className="text-sm text-muted-foreground">
-                                            {data?.hint}
+                                            <MathText>{data?.hint}</MathText>
                                         </p>
                                     </div>
                                 </PopoverContent>
@@ -544,7 +545,7 @@ const QuestionCard = ({
                             {/* Question */}
                             <div className="prose dark:prose-invert max-w-none">
                                 {data.questionFormat === "text" ? (
-                                    <p className="">{data.questionText}</p>
+                                    <p className=""><MathText>{data.questionText}</MathText></p>
                                 ) : (
                                     data.questionImage && (
                                         <div className="flex justify-center relative max-w-2lg mx-auto">
@@ -607,9 +608,9 @@ const QuestionCard = ({
                                                                             </FormControl>
                                                                             <div className={cn("text-muted-foreground", (data?.option_id === option?.option_id && !data?.is_correct && isReviewMode) && "text-red-700 dark:text-red-400 border-red-500 bg-red-400/25 dark:bg-red-400/15 hover:bg-red-400/35 dark:hover:bg-red-400/20 px-2 py-0.5 rounded", (data?.option_id === option?.option_id && data?.is_correct && isReviewMode) && "text-green-700 dark:text-green-400 border-green-500 bg-green-400/25 dark:bg-green-400/15 hover:bg-green-400/35 dark:hover:bg-green-400/20 px-2 py-0.5 rounded")}>
                                                                                 {option.format === "text" ? (
-                                                                                    <span className="">
+                                                                                    <MathText className="">
                                                                                         {option.text}
-                                                                                    </span>
+                                                                                    </MathText>
                                                                                 ) : (
                                                                                     option.image && (
                                                                                         <Image
@@ -667,7 +668,7 @@ const QuestionCard = ({
                                                         )}
                                                     />
                                                 ))}
-                                                {(isReviewMode && data?.fill_in_blank_answer) && <div className={cn("", data?.is_correct ? "text-green-700 dark:text-green-400 border-green-500 bg-green-400/25 dark:bg-green-400/15 hover:bg-green-400/35 dark:hover:bg-green-400/20 px-2 py-0.5 rounded" : "text-red-700 dark:text-red-400 border-red-500 bg-red-400/25 dark:bg-red-400/15 hover:bg-red-400/35 dark:hover:bg-red-400/20 px-2 py-0.5 rounded")}>{data?.fill_in_blank_answer}</div>}
+                                                {(isReviewMode && data?.fill_in_blank_answer) && <div className={cn("", data?.is_correct ? "text-green-700 dark:text-green-400 border-green-500 bg-green-400/25 dark:bg-green-400/15 hover:bg-green-400/35 dark:hover:bg-green-400/20 px-2 py-0.5 rounded" : "text-red-700 dark:text-red-400 border-red-500 bg-red-400/25 dark:bg-red-400/15 hover:bg-red-400/35 dark:hover:bg-red-400/20 px-2 py-0.5 rounded")}><MathText>{data?.fill_in_blank_answer}</MathText></div>}
                                             </div>
                                         )}
 
@@ -704,7 +705,7 @@ const QuestionCard = ({
                                         priority // Loads the image faster
                                     />}
 
-                                    <div className="text-md">{data?.solutionText}</div>
+                                    <div className="text-md"><MathText>{data?.solutionText}</MathText></div>
                                 </div>
                             </div>
                         ) : (

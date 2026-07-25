@@ -23,6 +23,7 @@ import Image from 'next/image';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import QuestionCard from '@/components/QuestionCard';
+import { MathFieldPreview, MathWrapButtons } from '@/components/ui/math-text';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -433,6 +434,11 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
                             <FormControl>
                               <Textarea placeholder="Enter your question here..." className="min-h-[100px]" {...field} />
                             </FormControl>
+                            <FormDescription>
+                              Write math between <code>\( \)</code> (inline) or <code>\[ \]</code> (block) — e.g. <code>What is \(\frac&#123;3&#125;&#123;4&#125; + \frac&#123;1&#125;&#123;2&#125;\)?</code>. Environments like <code>align*</code>, <code>cases</code>, <code>equation*</code> also work. Paste the math only — not a whole <code>\documentclass</code> document.
+                            </FormDescription>
+                            <MathWrapButtons value={field.value} onChange={field.onChange} />
+                            <MathFieldPreview value={field.value} />
                             <FormMessage />
                           </FormItem>
                         )}
@@ -584,6 +590,8 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
                                 <FormControl>
                                   <Input placeholder={`Enter option ${String.fromCharCode(65 + index)}`} {...field} />
                                 </FormControl>
+                                <MathWrapButtons value={field.value} onChange={field.onChange} />
+                                <MathFieldPreview value={field.value} />
                                 <FormMessage />
                               </FormItem>
                             )}
@@ -701,6 +709,8 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
                               <FormControl>
                                 <Input placeholder={`Enter fill ${index + 1}`} {...field} />
                               </FormControl>
+                              <MathWrapButtons value={field.value} onChange={field.onChange} />
+                              <MathFieldPreview value={field.value} />
                               <FormMessage />
                             </FormItem>
                           )}
@@ -874,6 +884,8 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
                               <FormControl>
                                 <Input placeholder={`Enter Solution Text`} {...field} />
                               </FormControl>
+                              <MathWrapButtons value={field.value} onChange={field.onChange} />
+                              <MathFieldPreview value={field.value} />
                               <FormMessage />
                             </FormItem>
                           )}

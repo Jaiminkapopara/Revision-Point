@@ -1,5 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+// KaTeX styles + fonts, pinned to the installed katex version (never a CDN, so
+// the CSS can never fall out of sync with the JS engine). Powers <MathText>.
+import "katex/dist/katex.min.css";
 import { ThemeProvider } from "@/contexts/ThemeProvider";
 import { Suspense } from "react";
 import TopBanner from "@/components/TopBanner";
