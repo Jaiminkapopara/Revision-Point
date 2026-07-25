@@ -24,6 +24,7 @@ import {
     HelpCircle,
     Info,
     LightbulbIcon,
+    Pencil,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Chip } from "./ui/chip";
@@ -766,13 +767,25 @@ const QuestionCard = ({
                 )}
 
                 {(!isPreview && showEdit) && (
-                    <div className="w-full flex justify-end items-center border-t pt-2 gap-2">
-                        <Label>Change Question Status</Label>
-                        <Switch
-                            checked={data?.status === "active" || questionStatus === "active"}
-                            onCheckedChange={handleQuestionStatusChange}
-                            className="cursor-pointer"
-                        />
+                    <div className="w-full flex justify-end items-center border-t pt-2 gap-4">
+                        {onEditQuestion && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="gap-1 cursor-pointer"
+                                onClick={() => onEditQuestion(data)}
+                            >
+                                <Pencil className="h-4 w-4" /> Edit
+                            </Button>
+                        )}
+                        <div className="flex items-center gap-2">
+                            <Label>Change Question Status</Label>
+                            <Switch
+                                checked={data?.status === "active" || questionStatus === "active"}
+                                onCheckedChange={handleQuestionStatusChange}
+                                className="cursor-pointer"
+                            />
+                        </div>
                     </div>
                 )}
             </CardFooter>

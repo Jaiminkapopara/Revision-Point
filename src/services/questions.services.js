@@ -60,7 +60,11 @@ export const createQuestion = async (data) => {
 
 export const updateQuestion = async (data) => {
     try {
-        const response = await api.put(`/questions/${data.questionId}`, data.body);
+        const response = await api.put(`/questions/${data.questionId}`, data.body, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
         return { success: true, data: response.data };
     } catch (error) {
         throw handleApiError(error);

@@ -40,9 +40,15 @@ const schema = z.object({
   options: z
     .array(
       z.object({
+        // Present only for options that already exist (edit mode). Lets the server
+        // update the option in place instead of destroying + recreating it, which
+        // would break every student answer that references its option_id.
+        optionId: z.string().optional(),
         format: z.enum(["text", "image"]),
         text: z.string().optional(),
         image: z.custom(),
+        // Signed URL of the option's current image (edit mode, display only).
+        existingImage: z.string().optional(),
         isCorrect: z.boolean().default(false),
         sequenceNumber: z.number().nonnegative()
       }),
@@ -61,7 +67,10 @@ const schema = z.object({
   topics: z.array(z.string()).min(1, "At least one topic is required"),
   timeLimit: z.number().min(0).min(1, "Time Limit is required"),
   questionLevel: z.string().min(1, "question level is required"),
-  marks: z.string().min(0).min(1, "Marks is required")
+  marks: z.string().min(0).min(1, "Marks is required"),
+  // Preserved so an edit keeps the question's current active/inactive state
+  // (status itself is toggled from the question card, not this form).
+  status: z.string().optional(),
 })
 
 const defaultValues = {
@@ -82,11 +91,60 @@ const defaultValues = {
   status: 'active'
 }
 
+// Normalise topics that may arrive as an array or a JSON string.
+const parseTopics = (topics) => {
+  if (Array.isArray(topics)) return topics;
+  if (typeof topics === "string") {
+    try {
+      const parsed = JSON.parse(topics);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+};
+
+// Map a fetched question (from getAllQuestionsWithDetailsByPaperId) onto the form
+// shape. Images are left empty in their uploaders — the current image is shown
+// separately as a preview so the admin only re-uploads when actually replacing.
+const mapQuestionToForm = (data) => ({
+  questionFormat: data?.questionFormat || (data?.questionImage ? "image" : "text"),
+  questionType: data?.questionType || "mcq",
+  questionText: data?.questionText || "",
+  questionImage: "",
+  options: (data?.options || []).map((option, index) => ({
+    optionId: option?.optionId || option?.option_id || undefined,
+    format: option?.format || (option?.option_image || option?.image ? "image" : "text"),
+    text: option?.text ?? option?.option_text ?? "",
+    image: "",
+    existingImage: (option?.format === "image" || option?.option_image) ? (option?.image || "") : "",
+    isCorrect: Boolean(option?.isCorrect ?? option?.is_correct),
+    sequenceNumber: index + 1,
+  })),
+  fillInBlanks: (data?.blanks || []).map((blank, index) => ({
+    text: blank?.answerText ?? blank?.answer_text ?? "",
+    sequenceNumber: index + 1,
+  })),
+  hint: data?.hint || "",
+  solutionImage: "",
+  solutionText: data?.solutionText || "",
+  topics: parseTopics(data?.topics),
+  timeLimit: Number(data?.timeLimit) || 10,
+  questionLevel: data?.questionLevel || "moderate",
+  marks: String(data?.marks ?? 0),
+  status: data?.status || "active",
+});
+
 const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, paperType }) => {
 
   const queryClient = useQueryClient();
 
   const [preview, setPreview] = useState(false)
+  // Edit-mode intent to drop the current question / solution image (an explicit
+  // Remove, as opposed to replacing it with a freshly uploaded file).
+  const [removeQuestionImg, setRemoveQuestionImg] = useState(false)
+  const [removeSolutionImg, setRemoveSolutionImg] = useState(false)
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -114,6 +172,21 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
       toastError('Error while fetching topics', topicsError)
     }
   }, [topicsError])
+
+  // Load the selected question into the form when opening in edit mode, and
+  // start every fresh open from a clean slate otherwise.
+  useEffect(() => {
+    if (!isOpen) return
+    setPreview(false)
+    setRemoveQuestionImg(false)
+    setRemoveSolutionImg(false)
+    if (isEdit && selectedData) {
+      form.reset(mapQuestionToForm(selectedData))
+    } else {
+      form.reset(defaultValues)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, isEdit, selectedData])
 
   const topicOptions = useMemo(() => {
     if (topics?.data?.result) {
@@ -160,6 +233,8 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
 
   const handleModalClose = () => {
     form.reset(defaultValues);
+    setRemoveQuestionImg(false);
+    setRemoveSolutionImg(false);
     onHide();
   }
 
@@ -178,7 +253,7 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
   const updateQuestionMutation = useMutation({
     mutationFn: updateQuestion,
     onSuccess: () => {
-      // queryClient.invalidateQueries({ queryKey: QUERY_KEYS.QUESTIONS(currentPaperId) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.QUESTIONS(currentPaperId) });
       toastSuccess("Question updated successfully");
       handleModalClose();
     },
@@ -197,18 +272,52 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
 
   const handleFormSubmit = (data) => {
     const formData = new FormData()
-    formData.append("paperId", currentPaperId)
-    Object.keys(data).forEach((key) => {
-      if (key === "fillInBlanks" || key === "options" || key === "topics") {
-        formData.append(key, JSON.stringify(data[key]));
-      } else if (Array.isArray(data[key]) && data[key][0] instanceof File) {
-        formData.append(key, data[key][0]); // ✅ Extract first file from array
-      } else {
-        formData.append(key, data[key]);
-      }
-    });
 
-    // for option's image
+    // Scalar fields (same names create + update both read on the server).
+    formData.append("paperId", currentPaperId)
+    formData.append("questionFormat", data.questionFormat)
+    formData.append("questionType", data.questionType)
+    formData.append("questionText", data.questionText || "")
+    formData.append("questionLevel", data.questionLevel)
+    formData.append("timeLimit", data.timeLimit ?? "")
+    formData.append("marks", data.marks ?? "")
+    formData.append("status", data.status || "active")
+    formData.append("hint", data.hint || "")
+    formData.append("solutionText", data.solutionText || "")
+    formData.append("topics", JSON.stringify(data.topics || []))
+
+    // Question image: send a new file when one was chosen; otherwise, in edit
+    // mode, signal an explicit removal (no file + Remove pressed).
+    const questionFile = data.questionImage?.[0] instanceof File ? data.questionImage[0] : null
+    if (questionFile) formData.append("questionImage", questionFile)
+    if (isEdit && data.questionFormat === "image" && !questionFile && removeQuestionImg) {
+      formData.append("removeQuestionImage", "true")
+    }
+
+    // Solution image: same new-file / explicit-removal logic.
+    const solutionFile = data.solutionImage?.[0] instanceof File ? data.solutionImage[0] : null
+    if (solutionFile) formData.append("solutionImage", solutionFile)
+    if (isEdit && !solutionFile && removeSolutionImg) {
+      formData.append("removeSolutionImage", "true")
+    }
+
+    // Options metadata (no files here). `keepImage` tells the server to preserve
+    // an existing image option that wasn't replaced; `optionId` lets it update in
+    // place so answered options are never destroyed.
+    const optionsMeta = (data.options || []).map((option) => {
+      const hasNewImage = option.image?.[0] instanceof File
+      return {
+        optionId: option.optionId,
+        format: option.format,
+        text: option.format === "text" ? (option.text || "") : undefined,
+        isCorrect: Boolean(option.isCorrect),
+        sequenceNumber: option.sequenceNumber,
+        keepImage: option.format === "image" && !hasNewImage && Boolean(option.existingImage),
+      }
+    })
+    formData.append("options", JSON.stringify(optionsMeta))
+
+    // Option image files, keyed by sequence number (matches the server).
     data?.options?.forEach((option) => {
       const attachmentFile = option.image?.[0] instanceof File ? option.image[0] : null;
       if (attachmentFile) {
@@ -216,8 +325,13 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
       }
     })
 
+    // Fill-in-the-blanks (1-based sequence by position).
+    formData.append("fillInBlanks", JSON.stringify(
+      (data.fillInBlanks || []).map((blank, index) => ({ text: blank.text || "", sequenceNumber: index + 1 }))
+    ))
+
     if (isEdit) {
-      updateQuestionMutation.mutate({ questionId: selectedData?.paper_id, body: formData });
+      updateQuestionMutation.mutate({ questionId: selectedData?.questionId, body: formData });
     }
     else {
       createQuestionMutation.mutate({ body: formData });
@@ -330,6 +444,17 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel required>Question Image</FormLabel>
+                            {isEdit && !removeQuestionImg && selectedData?.questionImage && !(form.watch("questionImage")?.length) && (
+                              <div className="flex items-center gap-3">
+                                <div className="relative w-40 h-28 border rounded-md overflow-hidden bg-gray-50">
+                                  <Image src={selectedData.questionImage} alt="Current question image" fill unoptimized className="object-contain" />
+                                  <Button type="button" size="icon" variant="ghost" className="absolute top-1 right-1 h-6 w-6 bg-white/80 hover:bg-white" onClick={() => setRemoveQuestionImg(true)}>
+                                    <X className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                                <span className="text-xs text-muted-foreground">Current image. Upload a new file to replace it, or remove it.</span>
+                              </div>
+                            )}
                             <FormControl>
                               <FileUploader
                                 value={field.value}
@@ -470,6 +595,17 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
                             render={({ field }) => (
                               <FormItem>
                                 <FormLabel required>Option {String.fromCharCode(65 + index)} Image</FormLabel>
+                                {isEdit && form.watch(`options.${index}.existingImage`) && !(form.watch(`options.${index}.image`)?.length) && (
+                                  <div className="flex items-center gap-3">
+                                    <div className="relative w-24 h-24 border rounded-md overflow-hidden bg-gray-50">
+                                      <Image src={form.watch(`options.${index}.existingImage`)} alt={`Current option ${String.fromCharCode(65 + index)} image`} fill unoptimized className="object-contain" />
+                                      <Button type="button" size="icon" variant="ghost" className="absolute top-1 right-1 h-6 w-6 bg-white/80 hover:bg-white" onClick={() => form.setValue(`options.${index}.existingImage`, "")}>
+                                        <X className="h-4 w-4" />
+                                      </Button>
+                                    </div>
+                                    <span className="text-xs text-muted-foreground">Current image. Upload a new file to replace it.</span>
+                                  </div>
+                                )}
                                 <FormControl>
                                   <FileUploader
                                     value={field.value}
@@ -665,6 +801,17 @@ const QuestionForm = ({ currentPaperId, isOpen, onHide, isEdit, selectedData, pa
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel required>Solution Image</FormLabel>
+                          {isEdit && !removeSolutionImg && selectedData?.solutionImage && !(form.watch("solutionImage")?.length) && (
+                            <div className="flex items-center gap-3">
+                              <div className="relative w-40 h-28 border rounded-md overflow-hidden bg-gray-50">
+                                <Image src={selectedData.solutionImage} alt="Current solution image" fill unoptimized className="object-contain" />
+                                <Button type="button" size="icon" variant="ghost" className="absolute top-1 right-1 h-6 w-6 bg-white/80 hover:bg-white" onClick={() => setRemoveSolutionImg(true)}>
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+                              <span className="text-xs text-muted-foreground">Current image. Upload a new file to replace it, or remove it.</span>
+                            </div>
+                          )}
                           <FormControl>
                             <FileUploader
                               value={field.value}
