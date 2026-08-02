@@ -15,6 +15,8 @@ import { PurchaseModal } from "@/components/PurchaseModal"
 import { convertPriceToCoins } from "@/utils/price-to-coin-converter"
 import { useUser } from "@/contexts/UserProvider"
 import { QUERY_KEYS } from "@/utils/constants/query-keys"
+import ShareButton from "@/components/share/ShareButton"
+import { SHARE_RESOURCE_TYPES } from "@/utils/constants/share-constants"
 
 export default function Page() {
 
@@ -99,7 +101,18 @@ export default function Page() {
         <div className="flex flex-col justify-center gap-4 w-full">
           <div className="flex items-center justify-between gap-4 w-full">
             <div className="bg-uppercase text-2xl font-semibold">{currentCategory.paper_category_title}</div>
-            <Link href={`/papers/${currentCategory.paper_category_id}`} className="text-blue-primary flex items-center gap-2">View All <ChevronsRight size={20} /></Link>
+            <div className="flex items-center gap-3">
+              <ShareButton
+                display="button"
+                size="sm"
+                resourceType={SHARE_RESOURCE_TYPES.PAPER_CATEGORY}
+                resourceId={currentCategory.paper_category_id}
+                title={currentCategory.paper_category_title}
+                subtitle={currentCategory.paper_category_description}
+                label="Share"
+              />
+              <Link href={`/papers/${currentCategory.paper_category_id}`} className="text-blue-primary flex items-center gap-2">View All <ChevronsRight size={20} /></Link>
+            </div>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3  gap-4 w-full p-6 bg-muted/30 rounded-4xl">
             {paperGroups?.filter(paperGroup => paperGroup.paper_category_id === currentCategory.paper_category_id)?.map((item) => (

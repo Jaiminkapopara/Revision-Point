@@ -25,6 +25,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
+  // Required for Open Graph / Twitter images to resolve to ABSOLUTE urls.
+  // Without it Next falls back to localhost, and every share link pasted into
+  // WhatsApp or Slack unfurls with a broken image. Override per environment
+  // with NEXT_PUBLIC_SITE_URL (e.g. a Vercel preview domain).
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://revisionpoint.com"),
   title: "Revision Point",
   description: "Revision Point",
 };

@@ -52,6 +52,8 @@ import { Switch } from "./ui/switch";
 import { Label } from "./ui/label";
 import { set } from "zod";
 import { Tooltip } from "./ui/tremor/tremor-tooltip";
+import ShareButton from "./share/ShareButton";
+import { SHARE_RESOURCE_TYPES } from "@/utils/constants/share-constants";
 
 const defaultValues = {
     option_id: "",
@@ -93,6 +95,9 @@ const QuestionCard = ({
     isQuizMode = false,
     isReviewMode = false,
     isSubmitting = false,
+    // Off by default: a share control has no place mid-exam or in the admin
+    // question editor, so each screen opts in explicitly.
+    showShare = false,
 }) => {
 
     const [activeTab, setActiveTab] = useState("question");
@@ -525,6 +530,19 @@ const QuestionCard = ({
                                     </span>
                                 </Button>
                             </Tooltip>
+
+                            {/* share */}
+                            {showShare && data?.questionId && (
+                                <ShareButton
+                                    resourceType={SHARE_RESOURCE_TYPES.QUESTION}
+                                    resourceId={data.questionId}
+                                    title={data?.questionText || "Practice question"}
+                                    isLocked={!(isFreePaper || hasSubscription)}
+                                    variant="outline"
+                                    className="h-8 w-8 rounded-full"
+                                    tooltip="Share Question"
+                                />
+                            )}
                         </div>
                     </div>
                 </div >

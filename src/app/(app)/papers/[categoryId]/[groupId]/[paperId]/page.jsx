@@ -82,7 +82,7 @@ export default function Page() {
     <div className="max-w-7xl mx-auto flex gap-4 flex-col-reverse lg:flex-row justify-center items-center lg:items-start w-full p-4">
       {(questionsLoading || topicsLoading || userAccessLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
         <div className="space-y-2 flex flex-col justify-center items-center w-full">
-          {questions?.map(question => <QuestionCard key={question.questionId} data={question} topicOptions={topicOptions} hasSubscription={!userAccess} />)}
+          {questions?.map(question => <QuestionCard key={question.questionId} data={question} topicOptions={topicOptions} hasSubscription={!userAccess} showShare />)}
         </div>}
       <div className='lg:sticky lg:top-6 w-full flex justify-center '>
         {paperLoading ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <PaperDetailsCard data={paper} />}

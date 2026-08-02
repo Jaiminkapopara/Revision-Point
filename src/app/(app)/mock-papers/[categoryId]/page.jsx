@@ -12,6 +12,8 @@ import Link from "next/link"
 import { ChevronsRight } from "lucide-react"
 import { useParams } from "next/navigation"
 import { PAPER_TYPES_OBJECT } from "@/utils/constants/common-constants"
+import ShareButton from "@/components/share/ShareButton"
+import { SHARE_RESOURCE_TYPES } from "@/utils/constants/share-constants"
 
 export default function Page() {
 
@@ -56,6 +58,18 @@ export default function Page() {
     <main className="">
       <div className="flex flex-col items-center justify-center w-full max-w-7xl mx-auto md:p-10 p-5">
         <div className="flex flex-col justify-center gap-4 w-full">
+          <div className="flex items-center justify-between gap-4 w-full">
+            <div className="bg-uppercase text-2xl font-semibold">{currentCategory.paper_category_title}</div>
+            <ShareButton
+              display="button"
+              size="sm"
+              resourceType={SHARE_RESOURCE_TYPES.PAPER_CATEGORY}
+              resourceId={currentCategory.paper_category_id}
+              title={currentCategory.paper_category_title}
+              subtitle={currentCategory.paper_category_description}
+              label="Share"
+            />
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3  gap-4 w-full p-6 bg-muted/30 rounded-4xl">
             {paperGroups?.filter(paperGroup => paperGroup.paper_category_id === currentCategory.paper_category_id)?.map((item) => (
               <PaperCard
