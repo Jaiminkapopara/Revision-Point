@@ -12,8 +12,9 @@ import Link from "next/link";
 import { userSignIn } from "@/services/auth.services";
 import { useMutation } from "@tanstack/react-query";
 import { toastError, toastSuccess } from "@/utils/toast.utils";
-import { redirect, useRouter } from "next/navigation";
+import { redirect, useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@/contexts/UserProvider";
+import { buildAuthUrl, getSafeRedirectPath } from "@/utils/redirect.utils";
 
 const formSchema = z.object({
     email: z.string().email("Invalid email"),
@@ -38,7 +39,14 @@ const defaultValues = {
 const SignInForm = () => {
 
     const router = useRouter()
+    const searchParams = useSearchParams()
     const { setUser } = useUser()
+
+    // Where to land after signing in. Someone who arrived from a shared link
+    // should end up back on what they clicked, not on the home page.
+    // getSafeRedirectPath rejects anything that isn't a same-origin path, so
+    // this parameter can't be used to bounce users off to another site.
+    const redirectTo = getSafeRedirectPath(searchParams.get("redirect"))
 
     const form = useForm({
         resolver: zodResolver(formSchema),
@@ -56,7 +64,7 @@ const SignInForm = () => {
             // Store the token so the api interceptor can send it as a Bearer
             // header (the auth cookie is blocked cross-site in production).
             if (token) localStorage.setItem("token", token);
-            router.replace("/")
+            router.replace(redirectTo)
         },
         onError: (error) => {
             toastError(`Error in SignIn`, error);
@@ -115,7 +123,7 @@ const SignInForm = () => {
                             <Button variant="primary" className="w-full rounded-md" type="submit" disabled={signInMutation.isPending} isLoading={signInMutation.isPending} >
                                 Submit
                             </Button>
-                            <div className="flex items-center justify-center gap-2"><p className="text-sm ">Don't have an account?</p> <Link href="/sign-up" className="underline text-sm text-blue-500 hover:text-blue-600">Sign Up</Link></div>
+                            <div className="flex items-center justify-center gap-2"><p className="text-sm ">Don't have an account?</p> <Link href={buildAuthUrl("/sign-up", redirectTo)} className="underline text-sm text-blue-500 hover:text-blue-600">Sign Up</Link></div>
                         </div>
                     </form>
                 </Form>

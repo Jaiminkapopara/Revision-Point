@@ -27,6 +27,8 @@ import { Tooltip } from "@/components/ui/tremor/tremor-tooltip"
 import { PurchaseModal } from "@/components/PurchaseModal"
 import { QUERY_KEYS } from "@/utils/constants/query-keys"
 import { convertPriceToCoins } from "@/utils/price-to-coin-converter"
+import ShareButton from "@/components/share/ShareButton"
+import { SHARE_RESOURCE_TYPES } from "@/utils/constants/share-constants"
 
 const columnsMapping = {
   paper_title: "Paper Title",
@@ -237,6 +239,16 @@ export default function Page() {
               <ShoppingCart scale={18} />
             </Button>
           </Tooltip>}
+          {/* Sharing is allowed even for a paper this user hasn't unlocked — the
+              link only ever opens a redacted preview. */}
+          <ShareButton
+            resourceType={SHARE_RESOURCE_TYPES.PAPER}
+            resourceId={cell.row.original.paper_id}
+            title={cell.row.original.paper_title}
+            subtitle={cell.row.original.paper_group_title}
+            isLocked={Boolean(cell.row.original.is_premium && !cell.row.original.is_academic_paper_purchased && Number(cell.row.original.price) > 0)}
+            tooltip="Share Paper"
+          />
         </div>
       ),
       enableSorting: false
@@ -277,6 +289,17 @@ export default function Page() {
               <>
                 <h1 className="text-4xl font-bold text-center uppercase text-blue-secondary dark:text-white">{paperGroup?.paper_group_title}</h1>
                 <p className="text-lg text-center text-muted-foreground">{paperGroup?.paper_group_description}</p>
+                <div className="flex justify-center pt-2">
+                  <ShareButton
+                    display="button"
+                    resourceType={SHARE_RESOURCE_TYPES.PAPER_GROUP}
+                    resourceId={groupId}
+                    title={paperGroup?.paper_group_title}
+                    subtitle={paperGroup?.paper_category_title}
+                    label="Share this pack"
+                    variant="primary-outline"
+                  />
+                </div>
               </>}
           </div>
         </div>

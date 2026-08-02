@@ -28,6 +28,8 @@ import { getAgeGroupPaperCategoryById } from "@/services/paperCategories.service
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel"
 import PaperCard from "@/components/PaperCard"
 import PaperGroupCard from "@/components/PaperGroupCard"
+import ShareButton from "@/components/share/ShareButton"
+import { SHARE_RESOURCE_TYPES } from "@/utils/constants/share-constants"
 
 export default function Page() {
 
@@ -135,6 +137,17 @@ export default function Page() {
           </div>}
         <div className='w-full flex justify-center'>
           {(paperLoading || analyticsLoading) ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <div className="w-full max-w-3xl grid grid-cols-2 lg:grid-cols-1 gap-4 ">
+            <div className="col-span-2 flex justify-center">
+              <ShareButton
+                display="button"
+                resourceType={SHARE_RESOURCE_TYPES.ATTEMPT}
+                resourceId={attemptId}
+                title={paper?.paper_title}
+                subtitle="Your score and topic breakdown"
+                label="Share my result"
+                variant="primary-outline"
+              />
+            </div>
             <PaperDetailsCard data={paper} className="col-span-2" />
             <div className="col-span-2 grid grid-cols-2 lg:grid-cols-1 gap-4">
               <OverAllAnalytics analytics={analytics?.overAllAnalyticsResult?.[0]} />

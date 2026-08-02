@@ -1,3 +1,5 @@
+"use client";
+
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Check, Star } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import ShareButton from "@/components/share/ShareButton";
+import { SHARE_RESOURCE_TYPES } from "@/utils/constants/share-constants";
 
 const PaperCard = ({
     variant,
@@ -31,6 +35,7 @@ const PaperCard = ({
     isPurchased,
     showBuyButton = true,
     showPrice = true,
+    showShare = true,
     paperType = "papers"
 }) => {
 
@@ -105,6 +110,19 @@ const PaperCard = ({
                     <Badge className={cn("rounded-l-full py-1.5 px-4 font-medium", colors.badge)}>
                         Best seller
                     </Badge>
+                </div>
+            )}
+
+            {showShare && groupId && (
+                <div className="absolute left-3 top-3">
+                    <ShareButton
+                        resourceType={SHARE_RESOURCE_TYPES.PAPER_GROUP}
+                        resourceId={groupId}
+                        title={title}
+                        subtitle={subtitle}
+                        isLocked={!isPurchased}
+                        tooltip="Share this pack"
+                    />
                 </div>
             )}
 

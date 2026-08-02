@@ -43,7 +43,7 @@ const layout = ({ children }) => {
                                         <p className="text-muted-foreground text-md">{user?.email}</p>
                                     </div>
                                 </div>
-                                <TabsList className="w-full grid grid-cols-6 rounded-2xl">
+                                <TabsList className="w-full grid grid-cols-3 md:grid-cols-4 lg:grid-cols-7 rounded-2xl">
                                     {/* <TabsTrigger variant="primary" value="dashboard" className="cursor-pointer">Dashboard</TabsTrigger> */}
                                     <TabsTrigger variant="primary" value="papers" className="cursor-pointer">Papers</TabsTrigger>
                                     <TabsTrigger variant="primary" value="paper-attempts" className="cursor-pointer">Paper Attempts</TabsTrigger>
@@ -51,6 +51,7 @@ const layout = ({ children }) => {
                                     <TabsTrigger variant="primary" value="question-bookmarks" className="cursor-pointer">Question Bookmarks</TabsTrigger>
                                     <TabsTrigger variant="primary" value="purchase-history" className="cursor-pointer">Purchase History</TabsTrigger>
                                     <TabsTrigger variant="primary" value="coins" className="cursor-pointer">Coins</TabsTrigger>
+                                    <TabsTrigger variant="primary" value="shared-links" className="cursor-pointer">Shared Links</TabsTrigger>
                                 </TabsList>
                             </CardContent>
                         </Card>

@@ -24,6 +24,8 @@ import DownloadButton from "@/components/common/DownloadButton"
 import { createBookmarkPaper, deleteBookmarkPaper } from "@/services/bookmarkPapers.services"
 import { DataTablePagination } from "@/components/ui/table-pagination"
 import { useUser } from "@/contexts/UserProvider"
+import ShareButton from "@/components/share/ShareButton"
+import { SHARE_RESOURCE_TYPES } from "@/utils/constants/share-constants"
 import { QUERY_KEYS } from "./utils/constants"
 import { getUserPaperGroupAccessByPaperGroupId } from "@/services/paperGroupAccess.services"
 import { Tooltip } from "@/components/ui/tremor/tremor-tooltip"
@@ -220,6 +222,16 @@ export default function Page() {
               <NotebookPen scale={18} />
             </Button>
           </Tooltip>
+          {/* Sharing is allowed even for a paper this user hasn't unlocked — the
+              link only ever opens a redacted preview. */}
+          <ShareButton
+            resourceType={SHARE_RESOURCE_TYPES.PAPER}
+            resourceId={cell.row.original.paper_id}
+            title={cell.row.original.paper_title}
+            subtitle={cell.row.original.paper_group_title}
+            isLocked={Boolean(cell.row.original.is_premium && !userAccess)}
+            tooltip="Share Paper"
+          />
         </div>
       ),
       enableSorting: false
@@ -257,6 +269,18 @@ export default function Page() {
               <>
                 <h1 className="text-4xl font-bold text-center uppercase text-blue-secondary dark:text-white">{paperGroup?.paper_group_title}</h1>
                 <p className="text-lg text-center text-muted-foreground">{paperGroup?.paper_group_description}</p>
+                <div className="flex justify-center pt-2">
+                  <ShareButton
+                    display="button"
+                    resourceType={SHARE_RESOURCE_TYPES.PAPER_GROUP}
+                    resourceId={groupId}
+                    title={paperGroup?.paper_group_title}
+                    subtitle={paperGroup?.paper_category_title}
+                    isLocked={!userAccess}
+                    label="Share this pack"
+                    variant="primary-outline"
+                  />
+                </div>
               </>}
           </div>
         </div>
