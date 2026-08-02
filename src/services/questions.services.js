@@ -45,6 +45,15 @@ export const getLastQuestion = async (data) => {
     }
 }
 
+export const getDailyQuestions = async (data) => {
+    try {
+        const response = await api.get(`/questions/daily`);
+        return { success: true, data: response.data };
+    } catch (error) {
+        throw handleApiError(error);
+    }
+}
+
 export const createQuestion = async (data) => {
     try {
         const response = await api.post(`/questions/`, data.body, {

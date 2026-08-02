@@ -20,9 +20,9 @@ import ServiceCard from "./components/ServiceCard";
 import Testimonial from "./components/Testimonial";
 import OurStarCard from "./components/OurStarCard";
 import { Input } from "@/components/ui/input";
-import QuestionCard from "@/components/QuestionCard";
+import DailyQuestions from "./components/DailyQuestions";
 import { useQuery } from "@tanstack/react-query";
-import { getLastQuestion } from "@/services/questions.services";
+import { getDailyQuestions } from "@/services/questions.services";
 import { getAllQuestionTopics } from "@/services/questionTopics.services";
 import { QUERY_KEYS as TOPIC_QUERY_KEYS } from "@/app/admin/topics/utils/constants"
 import { useEffect, useMemo } from "react";
@@ -30,10 +30,13 @@ import { toastError } from "@/utils/toast.utils";
 
 export default function Home() {
 
-  const { data: question, isLoading: questionLoading, error: questionError, isError: questionIsError } = useQuery({
-    queryKey: ["lastQuestion"],
-    queryFn: getLastQuestion,
-    select: (data) => data?.data?.result?.[0] || [],
+  const { data: daily, isLoading: questionLoading, error: questionError, isError: questionIsError } = useQuery({
+    queryKey: ["dailyQuestions"],
+    queryFn: getDailyQuestions,
+    select: (data) => data?.data?.result,
+    // The set only changes at midnight, so don't refetch it on every focus.
+    staleTime: 30 * 60 * 1000,
+    refetchOnWindowFocus: false,
   })
 
   const { data: topics, isLoading: topicsLoading, error: topicsError, isError: topicsIsError } = useQuery({
@@ -42,16 +45,16 @@ export default function Home() {
     select: data => data?.data?.result
   })
 
-  console.log("question", question)
-
   useEffect(() => {
     if (questionError) {
-      toastError("Error while fetching last question", questionError)
+      toastError("Error while fetching daily questions", questionError)
     }
     if (topicsError) {
       toastError("Error while fetching topics", topicsError)
     }
   }, [topicsError, questionError])
+
+  const dailyQuestions = useMemo(() => daily?.questions ?? [], [daily])
 
   const topicOptions = useMemo(() => {
     if (!topics) return []
@@ -101,13 +104,13 @@ export default function Home() {
             />
           </div>
         </div>
-        {(topicsIsError || questionIsError || questionLoading || topicsLoading)
+        {(topicsIsError || questionIsError || questionLoading || topicsLoading || !dailyQuestions.length)
           ? <ShowcaseQuestion data={SHOWCASE_QUESTIONS[0]} />
-          : <div className="flex items-center justify-center pt-10 relative w-full">
-            <Image src="/assets/images/spring-red-doodle-1.png" alt="Spring Red Doodle" width={300} height={300} className="absolute lg:-top-10 lg:-left-10 -top-30 -left-20 lg:z-0 z-10" />
-            <Image src="/assets/images/spring-red-doodle-2.png" alt="Spring Red Doodle" width={400} height={300} className="absolute lg:-bottom-50 lg:-right-10 -bottom-50 -right-30 lg:z-0 z-10" />
-            <QuestionCard key={question.questionId} data={question} topicOptions={topicOptions} hasSubscription />
-          </div>
+          : <DailyQuestions
+            questions={dailyQuestions}
+            date={daily?.date}
+            topicOptions={topicOptions}
+          />
         }
         <div className="w-full md:my-20 my-10">
           <h2 className="text-3xl font-bold text-center mb-8 text-blue-secondary dark:text-white">
