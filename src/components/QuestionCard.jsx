@@ -603,9 +603,6 @@ const QuestionCard = ({
                                                     name="option_id"
                                                     render={({ field }) => (
                                                         <FormItem className="space-y-2">
-                                                            <FormLabel className="text-muted-foreground">
-                                                                Options:
-                                                            </FormLabel>
                                                             <FormControl>
                                                                 <RadioGroup
                                                                     onValueChange={field.onChange}
