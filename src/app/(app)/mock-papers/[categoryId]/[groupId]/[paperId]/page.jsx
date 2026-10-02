@@ -156,7 +156,7 @@ export default function Page() {
                 />
               </div>
             </div>
-            {questions?.length > 0 ? <QuestionCard key={questions[currentQuestionIndex].questionId} data={questions[currentQuestionIndex]} topicOptions={topicOptions} hasSubscription={userAccess?.paper_id === paperId} isQuizMode={true} onAnswerSubmit={onAnswerSubmit} isSubmitting={createUserQuestionAnswerMutation.isPending}/> : <div className="flex justify-center items-center flex-1">No questions found</div>}
+            {questions?.length > 0 ? <QuestionCard key={questions[currentQuestionIndex].questionId} data={questions[currentQuestionIndex]} topicOptions={topicOptions} hasSubscription={user?.user_type === "admin" || userAccess?.paper_id === paperId} isQuizMode={true} onAnswerSubmit={onAnswerSubmit} isSubmitting={createUserQuestionAnswerMutation.isPending}/> : <div className="flex justify-center items-center flex-1">No questions found</div>}
           </div>}
         <div className='lg:sticky lg:top-6 flex-1 w-full flex justify-center'>
           {paperLoading ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <PaperDetailsCard data={paper} />}

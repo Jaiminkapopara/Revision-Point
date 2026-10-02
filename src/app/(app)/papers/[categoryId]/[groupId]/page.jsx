@@ -217,26 +217,33 @@ export default function Page() {
               <BookmarkIcon scale={18} className={cn("h-4 w-4", cell.row.original.is_bookmarked && "fill-current")} />
             </Button>
           </Tooltip>
-          <Tooltip content={(cell.row.original.is_premium && !userAccess) ? "Premium is Required" : "Practice Paper"}>
-            <Button size='icon' type='button' variant="ghost" className="rounded-full text-purple-500 dark:text-purple-700 hover:bg-purple-500/20 dark:hover:bg-purple-700/20 hover:text-purple-600 dark:hover:text-purple-600" onClick={() => router.push(`${pathname}/${cell.row.original.paper_id}`)} disabled={cell.row.original.is_premium && !userAccess}>
-              <NotebookPen scale={18} />
-            </Button>
-          </Tooltip>
-          {/* Sharing is allowed even for a paper this user hasn't unlocked — the
-              link only ever opens a redacted preview. */}
-          <ShareButton
-            resourceType={SHARE_RESOURCE_TYPES.PAPER}
-            resourceId={cell.row.original.paper_id}
-            title={cell.row.original.paper_title}
-            subtitle={cell.row.original.paper_group_title}
-            isLocked={Boolean(cell.row.original.is_premium && !userAccess)}
-            tooltip="Share Paper"
-          />
+          {(() => {
+            const isLocked = Boolean(cell.row.original.is_premium && !userAccess && user?.user_type !== "admin");
+            return (
+              <>
+                <Tooltip content={isLocked ? "Premium is Required" : "Practice Paper"}>
+                  <Button size='icon' type='button' variant="ghost" className="rounded-full text-purple-500 dark:text-purple-700 hover:bg-purple-500/20 dark:hover:bg-purple-700/20 hover:text-purple-600 dark:hover:text-purple-600" onClick={() => router.push(`${pathname}/${cell.row.original.paper_id}`)} disabled={isLocked}>
+                    <NotebookPen scale={18} />
+                  </Button>
+                </Tooltip>
+                {/* Sharing is allowed even for a paper this user hasn't unlocked — the
+                    link only ever opens a redacted preview. */}
+                <ShareButton
+                  resourceType={SHARE_RESOURCE_TYPES.PAPER}
+                  resourceId={cell.row.original.paper_id}
+                  title={cell.row.original.paper_title}
+                  subtitle={cell.row.original.paper_group_title}
+                  isLocked={isLocked}
+                  tooltip="Share Paper"
+                />
+              </>
+            );
+          })()}
         </div>
       ),
       enableSorting: false
     },
-  ], [userAccess]);
+  ], [userAccess, user]);
 
   const tableInstance = useReactTable({
     columns,

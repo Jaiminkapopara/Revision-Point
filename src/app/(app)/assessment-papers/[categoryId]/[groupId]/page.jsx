@@ -229,31 +229,39 @@ export default function Page() {
               <BookmarkIcon scale={18} className={cn("h-4 w-4", cell.row.original.is_bookmarked && "fill-current")} />
             </Button>
           </Tooltip>
-          <Tooltip content={(cell.row.original.is_premium && !cell.row.original.is_academic_paper_purchased && Number(cell.row.original.price) > 0) ? "Premium is Required" : "Practice Paper"}>
-            <Button size='icon' type='button' variant="ghost" className="rounded-full text-purple-500 dark:text-purple-700 hover:bg-purple-500/20 dark:hover:bg-purple-700/20 hover:text-purple-600 dark:hover:text-purple-600" onClick={() => router.push(`${pathname}/${cell.row.original.paper_id}`)} disabled={cell.row.original.is_premium && !cell.row.original.is_academic_paper_purchased && Number(cell.row.original.price) > 0}>
-              <NotebookPen scale={18} />
-            </Button>
-          </Tooltip>
-          {(!cell.row.original.is_academic_paper_purchased && Number(cell.row.original.price) > 0) && <Tooltip content="Buy Paper">
-            <Button size='icon' type='button' variant="ghost" className="rounded-full text-green-500 dark:text-green-700 hover:bg-green-500/20 dark:hover:bg-green-700/20 hover:text-green-600 dark:hover:text-green-600" onClick={() => handleBuyPaper({...cell.row.original, coin_cost: cell.row.original.price ? convertPriceToCoins(cell.row.original.price) : 0})}>
-              <ShoppingCart scale={18} />
-            </Button>
-          </Tooltip>}
-          {/* Sharing is allowed even for a paper this user hasn't unlocked — the
-              link only ever opens a redacted preview. */}
-          <ShareButton
-            resourceType={SHARE_RESOURCE_TYPES.PAPER}
-            resourceId={cell.row.original.paper_id}
-            title={cell.row.original.paper_title}
-            subtitle={cell.row.original.paper_group_title}
-            isLocked={Boolean(cell.row.original.is_premium && !cell.row.original.is_academic_paper_purchased && Number(cell.row.original.price) > 0)}
-            tooltip="Share Paper"
-          />
+          {(() => {
+            const isLocked = Boolean(cell.row.original.is_premium && !cell.row.original.is_academic_paper_purchased && Number(cell.row.original.price) > 0 && user?.user_type !== "admin");
+            const canBuy = !cell.row.original.is_academic_paper_purchased && Number(cell.row.original.price) > 0 && user?.user_type !== "admin";
+            return (
+              <>
+                <Tooltip content={isLocked ? "Premium is Required" : "Practice Paper"}>
+                  <Button size='icon' type='button' variant="ghost" className="rounded-full text-purple-500 dark:text-purple-700 hover:bg-purple-500/20 dark:hover:bg-purple-700/20 hover:text-purple-600 dark:hover:text-purple-600" onClick={() => router.push(`${pathname}/${cell.row.original.paper_id}`)} disabled={isLocked}>
+                    <NotebookPen scale={18} />
+                  </Button>
+                </Tooltip>
+                {canBuy && <Tooltip content="Buy Paper">
+                  <Button size='icon' type='button' variant="ghost" className="rounded-full text-green-500 dark:text-green-700 hover:bg-green-500/20 dark:hover:bg-green-700/20 hover:text-green-600 dark:hover:text-green-600" onClick={() => handleBuyPaper({...cell.row.original, coin_cost: cell.row.original.price ? convertPriceToCoins(cell.row.original.price) : 0})}>
+                    <ShoppingCart scale={18} />
+                  </Button>
+                </Tooltip>}
+                {/* Sharing is allowed even for a paper this user hasn't unlocked — the
+                    link only ever opens a redacted preview. */}
+                <ShareButton
+                  resourceType={SHARE_RESOURCE_TYPES.PAPER}
+                  resourceId={cell.row.original.paper_id}
+                  title={cell.row.original.paper_title}
+                  subtitle={cell.row.original.paper_group_title}
+                  isLocked={isLocked}
+                  tooltip="Share Paper"
+                />
+              </>
+            );
+          })()}
         </div>
       ),
       enableSorting: false
     },
-  ], []);
+  ], [user]);
 
   const tableInstance = useReactTable({
     columns,

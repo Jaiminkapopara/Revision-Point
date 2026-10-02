@@ -55,6 +55,8 @@ import { Tooltip } from "./ui/tremor/tremor-tooltip";
 import ShareButton from "./share/ShareButton";
 import { SHARE_RESOURCE_TYPES } from "@/utils/constants/share-constants";
 
+import { useUser } from "@/contexts/UserProvider";
+
 const defaultValues = {
     option_id: "",
     blanks: [],
@@ -99,6 +101,9 @@ const QuestionCard = ({
     // question editor, so each screen opts in explicitly.
     showShare = false,
 }) => {
+
+    const { user } = useUser();
+    const effectiveHasSubscription = hasSubscription || user?.user_type === "admin";
 
     const [activeTab, setActiveTab] = useState("question");
     const [timerRunning, setTimerRunning] = useState(false);
@@ -207,7 +212,7 @@ const QuestionCard = ({
                 clearTimeout(timerRef.current);
             }
         };
-    }, [timerRunning, timeRemaining, isFreePaper, hasSubscription]);
+    }, [timerRunning, timeRemaining, isFreePaper, effectiveHasSubscription]);
 
     // play audio
     const playCountDownSound = () => {
@@ -537,7 +542,7 @@ const QuestionCard = ({
                                     resourceType={SHARE_RESOURCE_TYPES.QUESTION}
                                     resourceId={data.questionId}
                                     title={data?.questionText || "Practice question"}
-                                    isLocked={!(isFreePaper || hasSubscription)}
+                                    isLocked={!(isFreePaper || effectiveHasSubscription)}
                                     variant="outline"
                                     className="h-8 w-8 rounded-full"
                                     tooltip="Share Question"
@@ -703,7 +708,7 @@ const QuestionCard = ({
                     </TabsContent>
 
                     <TabsContent value="answer" className="mt-0 space-y-4">
-                        {isFreePaper || hasSubscription || isPreview || isReviewMode ? (
+                        {isFreePaper || effectiveHasSubscription || isPreview || isReviewMode ? (
                             <div className="prose dark:prose-invert max-w-none">
                                 <div className={"relative w-full max-w-2lg mx-auto space-y-4"}>
                                     {/* Show a loading placeholder while the image loads */}

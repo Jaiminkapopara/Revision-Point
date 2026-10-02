@@ -9,6 +9,7 @@ import Link from "next/link";
 import Image from "next/image";
 import ShareButton from "@/components/share/ShareButton";
 import { SHARE_RESOURCE_TYPES } from "@/utils/constants/share-constants";
+import { useUser } from "@/contexts/UserProvider";
 
 const PaperCard = ({
     variant,
@@ -38,6 +39,9 @@ const PaperCard = ({
     showShare = true,
     paperType = "papers"
 }) => {
+
+    const { user } = useUser();
+    const effectivePurchased = isPurchased || user?.user_type === "admin";
 
     const colorVariants = {
         pink: {
@@ -120,7 +124,7 @@ const PaperCard = ({
                         resourceId={groupId}
                         title={title}
                         subtitle={subtitle}
-                        isLocked={!isPurchased}
+                        isLocked={!effectivePurchased}
                         tooltip="Share this pack"
                     />
                 </div>
@@ -180,7 +184,7 @@ const PaperCard = ({
             </div>}
 
             <div className="flex flex-row gap-4 w-full">
-                {showBuyButton && (Number(currentPrice) && !isPurchased) ? <Button className={cn("rounded-full py-6 flex-1", colors.button)} onClick={() => onBuyClick(allData)}>
+                {showBuyButton && (Number(currentPrice) && !effectivePurchased) ? <Button className={cn("rounded-full py-6 flex-1", colors.button)} onClick={() => onBuyClick(allData)}>
                     Buy Now
                 </Button> : ""}
 
