@@ -1,12 +1,13 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Calendar, ChevronRight, Globe, MapPin } from 'lucide-react'
 import Link from 'next/link'
-import React from 'react'
+import React, { useState } from 'react'
 
 const SchoolCard = ({ school, onSchoolClick }) => {
+    const [imgError, setImgError] = useState(false);
+
     return (
         <Card
             className="group cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-2 py-0 shadow-lg overflow-hidden"
@@ -14,23 +15,31 @@ const SchoolCard = ({ school, onSchoolClick }) => {
         >
             <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-6 text-white">
                 <div className="flex items-center gap-4 mb-4">
-                    <div className="bg-white/40 p-2 rounded-lg">
-                        <Avatar className="h-12 w-12">
-                            <AvatarImage src={school.logo_url || "/placeholder.svg"} alt={school.school_name} />
-                            <AvatarFallback className="text-sm font-bold bg-blue-500 text-white">
+                    <div className="size-16 sm:size-20 shrink-0 bg-white rounded-xl shadow-md p-2 flex items-center justify-center overflow-hidden border border-white/20">
+                        {school.logo_url && !imgError ? (
+                            <img
+                                src={school.logo_url}
+                                alt={school.school_name}
+                                className="w-full h-full object-contain"
+                                onError={() => setImgError(true)}
+                                loading="lazy"
+                            />
+                        ) : (
+                            <div className="w-full h-full flex items-center justify-center font-bold text-blue-600 bg-blue-50 rounded-lg text-lg select-none">
                                 {school.school_name
-                                    .split(" ")
+                                    ?.split(" ")
                                     .map((word) => word[0])
                                     .join("")
-                                    .slice(0, 2)}
-                            </AvatarFallback>
-                        </Avatar>
+                                    .slice(0, 2)
+                                    .toUpperCase()}
+                            </div>
+                        )}
                     </div>
-                    <div className="flex-1">
-                        <h3 className="text-xl font-bold mb-1">{school.school_name}</h3>
-                        <Badge className="bg-white/20 hover:bg-white/30 text-white border-white/30">{school.status}</Badge>
+                    <div className="flex-1 min-w-0">
+                        <h3 className="text-xl font-bold mb-1 leading-snug line-clamp-2">{school.school_name}</h3>
+                        <Badge className="bg-white/20 hover:bg-white/30 text-white border-white/30 capitalize">{school.status}</Badge>
                     </div>
-                    <ChevronRight className="h-6 w-6 group-hover:translate-x-1 transition-transform" />
+                    <ChevronRight className="h-6 w-6 shrink-0 group-hover:translate-x-1 transition-transform" />
                 </div>
             </div>
 

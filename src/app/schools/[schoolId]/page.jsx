@@ -194,17 +194,23 @@ const Schools = () => {
             {/* School Hero Section */}
             <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-8 mb-8 text-white">
               <div className="flex flex-col md:flex-row items-start gap-6">
-                <div className="bg-white p-4 rounded-xl">
-                  <Avatar className="h-20 w-20">
-                    <AvatarImage src={school.logo_url || "/placeholder.svg"} alt={school.school_name} />
-                    <AvatarFallback className="text-2xl font-bold bg-blue-500 text-white">
+                <div className="size-24 sm:size-28 shrink-0 bg-white rounded-2xl shadow-lg p-2.5 flex items-center justify-center overflow-hidden border border-white/30">
+                  {school.logo_url ? (
+                    <img
+                      src={school.logo_url}
+                      alt={school.school_name}
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-blue-600 bg-blue-50 rounded-xl select-none">
                       {school.school_name
-                        .split(" ")
+                        ?.split(" ")
                         .map((word) => word[0])
                         .join("")
-                        .slice(0, 2)}
-                    </AvatarFallback>
-                  </Avatar>
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </div>
+                  )}
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-3">
