@@ -79,7 +79,7 @@ export default function Page() {
   }, [topics])
 
   return (
-    <div className="max-w-5xl mx-auto flex flex-col items-center w-full p-4 sm:p-6">
+    <div className="max-w-7xl mx-auto flex flex-col items-center w-full p-4 sm:p-6">
       {/* Top Paper Header Strip */}
       {paperLoading ? (
         <div className="w-full mb-6 min-h-24 flex justify-center items-center">

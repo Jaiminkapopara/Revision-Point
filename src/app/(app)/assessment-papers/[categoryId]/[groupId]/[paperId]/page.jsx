@@ -157,7 +157,7 @@ export default function Page() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto flex flex-col items-center w-full p-4 sm:p-6">
+    <div className="max-w-7xl mx-auto flex flex-col items-center w-full p-4 sm:p-6">
       {currentQuestionIndex >= 0 ? (
         <>
           {/* Top Paper Header Strip */}

@@ -100,6 +100,7 @@ const QuestionCard = ({
     // Off by default: a share control has no place mid-exam or in the admin
     // question editor, so each screen opts in explicitly.
     showShare = false,
+    className,
 }) => {
 
     const { user } = useUser();
@@ -368,7 +369,7 @@ const QuestionCard = ({
     const timerProgress = (timeRemaining / data?.timeLimit) * 100;
 
     return (
-        <Card className="w-full max-w-3xl lg:w-3xl mx-auto shadow-md hover:shadow-lg transition-shadow duration-300 relative">
+        <Card className={cn("w-full max-w-7xl mx-auto shadow-md hover:shadow-lg transition-shadow duration-300 relative", className)}>
             <ConfettiButton
                 ref={confettiRef}
                 className="invisible absolute left-0 right-0 bottom-0"
@@ -613,7 +614,7 @@ const QuestionCard = ({
                                                                     {data?.options.map((option, index) => (
                                                                         <FormItem
                                                                             key={index}
-                                                                            className="flex items-start gap-2 relative max-w-lg"
+                                                                            className="flex items-start gap-2 relative w-full"
                                                                         >
                                                                             <FormControl>
                                                                                 <div className="flex gap-2 justify-center items-center">
