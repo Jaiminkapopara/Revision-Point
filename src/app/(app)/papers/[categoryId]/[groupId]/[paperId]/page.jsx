@@ -79,14 +79,36 @@ export default function Page() {
   }, [topics])
 
   return (
-    <div className="max-w-7xl mx-auto flex gap-4 flex-col-reverse lg:flex-row justify-center items-center lg:items-start w-full p-4">
-      {(questionsLoading || topicsLoading || userAccessLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
-        <div className="space-y-2 flex flex-col justify-center items-center w-full">
-          {questions?.map(question => <QuestionCard key={question.questionId} data={question} topicOptions={topicOptions} hasSubscription={user?.user_type === "admin" || !userAccess} showShare />)}
-        </div>}
-      <div className='lg:sticky lg:top-6 w-full flex justify-center '>
-        {paperLoading ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <PaperDetailsCard data={paper} />}
-      </div>
+    <div className="max-w-5xl mx-auto flex flex-col items-center w-full p-4 sm:p-6">
+      {/* Top Paper Header Strip */}
+      {paperLoading ? (
+        <div className="w-full mb-6 min-h-24 flex justify-center items-center">
+          <Loader className="animate-spin text-blue-500" />
+        </div>
+      ) : (
+        paper && (
+          <div className="w-full mb-6">
+            <PaperDetailsCard data={paper} />
+          </div>
+        )
+      )}
+
+      {/* Questions Section */}
+      {(questionsLoading || topicsLoading || userAccessLoading) ? (
+        <div className="flex justify-center items-center flex-1 py-12"><CatLoader /></div>
+      ) : (
+        <div className="space-y-4 flex flex-col justify-center items-center w-full">
+          {questions?.map(question => (
+            <QuestionCard
+              key={question.questionId}
+              data={question}
+              topicOptions={topicOptions}
+              hasSubscription={user?.user_type === "admin" || !userAccess}
+              showShare
+            />
+          ))}
+        </div>
+      )}
       <Popover>
         <PopoverTrigger asChild>
           <Button

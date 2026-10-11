@@ -140,30 +140,59 @@ export default function Page() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto flex gap-4 flex-col-reverse lg:flex-row justify-center items-center lg:items-start w-full p-4">
-      {currentQuestionIndex >= 0 ? <>
-        {(questionsLoading || topicsLoading || userAccessLoading) ? <div className="flex justify-center items-center flex-1"><CatLoader /></div> :
-          <div className="space-y-2 flex flex-col justify-center items-center w-full max-w-3xl lg:w-3xl">
-            <div className="flex flex-row items-center justify-between gap-2 w-full text-4xl font-bold text-blue-primary">
-              <span>{currentQuestionIndex + 1}/{questions?.length}</span>
-              <div className="w-40">
-                <CountdownTimer
-                  ref={countDownTimerRef}
-                  duration={paper?.duration}
-                  onComplete={() => router.push(`${pathname}/${attemptId}`)}
-                  autoStart={true}
-                  warningThreshold={5}
-                />
-              </div>
+    <div className="max-w-5xl mx-auto flex flex-col items-center w-full p-4 sm:p-6">
+      {currentQuestionIndex >= 0 ? (
+        <>
+          {/* Top Paper Header Strip */}
+          {paperLoading ? (
+            <div className="w-full mb-6 min-h-24 flex justify-center items-center">
+              <Loader className="animate-spin text-blue-500" />
             </div>
-            {questions?.length > 0 ? <QuestionCard key={questions[currentQuestionIndex].questionId} data={questions[currentQuestionIndex]} topicOptions={topicOptions} hasSubscription={user?.user_type === "admin" || userAccess?.paper_id === paperId} isQuizMode={true} onAnswerSubmit={onAnswerSubmit} isSubmitting={createUserQuestionAnswerMutation.isPending}/> : <div className="flex justify-center items-center flex-1">No questions found</div>}
-          </div>}
-        <div className='lg:sticky lg:top-6 flex-1 w-full flex justify-center'>
-          {paperLoading ? <div className="min-h-60 flex justify-content items-center"><Loader className="animate-spin" /></div> : <PaperDetailsCard data={paper} />}
+          ) : (
+            paper && (
+              <div className="w-full mb-6">
+                <PaperDetailsCard data={paper} />
+              </div>
+            )
+          )}
+
+          {(questionsLoading || topicsLoading || userAccessLoading) ? (
+            <div className="flex justify-center items-center flex-1 py-12"><CatLoader /></div>
+          ) : (
+            <div className="space-y-4 flex flex-col justify-center items-center w-full">
+              <div className="flex flex-row items-center justify-between gap-2 w-full text-4xl font-bold text-blue-primary">
+                <span>{currentQuestionIndex + 1}/{questions?.length}</span>
+                <div className="w-40">
+                  <CountdownTimer
+                    ref={countDownTimerRef}
+                    duration={paper?.duration}
+                    onComplete={() => router.push(`${pathname}/${attemptId}`)}
+                    autoStart={true}
+                    warningThreshold={5}
+                  />
+                </div>
+              </div>
+              {questions?.length > 0 ? (
+                <QuestionCard
+                  key={questions[currentQuestionIndex].questionId}
+                  data={questions[currentQuestionIndex]}
+                  topicOptions={topicOptions}
+                  hasSubscription={user?.user_type === "admin" || userAccess?.paper_id === paperId}
+                  isQuizMode={true}
+                  onAnswerSubmit={onAnswerSubmit}
+                  isSubmitting={createUserQuestionAnswerMutation.isPending}
+                />
+              ) : (
+                <div className="flex justify-center items-center flex-1">No questions found</div>
+              )}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="flex justify-center items-center flex-1">
+          <QuizeStartPage quizData={{ ...paper, total_questions: questions?.length }} onQuizStart={handleQuizStart} paperIsLoading={questionsLoading || paperLoading} />
         </div>
-      </> : <div className="flex justify-center items-center flex-1">
-        <QuizeStartPage quizData={{ ...paper, total_questions: questions?.length }} onQuizStart={handleQuizStart} paperIsLoading={questionsLoading || paperLoading} />
-      </div>}
+      )}
       <Popover>
         <PopoverTrigger asChild>
           <Button
