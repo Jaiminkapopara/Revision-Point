@@ -7,17 +7,17 @@ import { cn } from "@/lib/utils"
 import { cva } from "class-variance-authority";
 
 const TabsTriggerVariants = cva(
-  "data-[state=active]:bg-background data-[state=active]:text-foreground focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring inline-flex items-center justify-center gap-2 rounded-md px-2 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:shadow-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:outline-ring inline-flex items-center justify-center gap-2 px-3 py-1 text-sm font-medium whitespace-nowrap transition-[color,box-shadow,background-color] focus-visible:ring-[3px] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          "data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs data-[state=active]:rounded-sm",
+          "data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs rounded-sm",
         team: "border-b hover:bg-muted hover:rounded-xs py-2 data-[state=active]:rounded-sm",
         sliding:
           "rounded-xs relative data-[state=active]:text-primary data-[state=active]:shadow-primary data-[state=active]:focus:relative hover:bg-muted data-[state=active]:rounded-sm",
         underline: "relative data-[state=active]:text-primary overflow-hidden rounded-none border border-border py-2 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 first:rounded-s last:rounded-e data-[state=active]:bg-primary/10 data-[state=active]:after:bg-primary",
-        primary: "rounded-xl relative data-[state=active]:bg-blue-primary data-[state=active]:text-white data-[state=active]:focus:relative hover:bg-blue-primary/10 data-[state=active]:rounded-xl",
+        primary: "rounded-lg relative text-muted-foreground data-[state=active]:bg-blue-primary data-[state=active]:text-white data-[state=active]:shadow-xs hover:text-foreground hover:bg-blue-primary/10 data-[state=active]:hover:bg-blue-primary transition-all",
       },
       color: {
         red: "text-red-500 dark:text-red-600 border-red-500 data-[state=active]:bg-red-200 data-[state=active]:text-red-700 dark:data-[state=active]:bg-red-600/20 dark:data-[state=active]:text-red-500",

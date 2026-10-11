@@ -16,9 +16,12 @@ const Tooltip = React.forwardRef(({
     showArrow = true,
     side,
     sideOffset = 4,
-    triggerAsChild = false,
+    triggerAsChild = true,
     ...props
 }, forwardedRef) => {
+    const isElement = React.isValidElement(children);
+    const useAsChild = triggerAsChild && isElement;
+
     return (
         <TooltipPrimitives.Provider delayDuration={300}>
             <TooltipPrimitives.Root
@@ -27,7 +30,7 @@ const Tooltip = React.forwardRef(({
                 onOpenChange={onOpenChange}
                 delayDuration={delayDuration}
             >
-                <TooltipPrimitives.Trigger onClick={onClick} asChild={triggerAsChild}>
+                <TooltipPrimitives.Trigger onClick={onClick} asChild={useAsChild}>
                     {children}
                 </TooltipPrimitives.Trigger>
                 <TooltipPrimitives.Portal>

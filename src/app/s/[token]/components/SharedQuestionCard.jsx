@@ -87,21 +87,30 @@ export default function SharedQuestionCard({ question, index, answersVisible, to
                 )}
 
                 {question.questionType === "mcq" && question.options?.length > 0 && (
-                    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                         {question.options.map((option) => {
                             const isCorrect = showAnswer && answersVisible && correctOptionIds.has(option.optionId);
                             return (
                                 <li
                                     key={option.optionId}
                                     className={cn(
-                                        "flex items-start gap-2 rounded-lg border px-3 py-2 text-sm transition-colors",
+                                        "flex items-center gap-3.5 rounded-2xl border px-4 py-3 text-sm transition-all duration-200",
                                         isCorrect
-                                            ? "border-green-500 bg-green-400/15 text-green-700 dark:text-green-400"
-                                            : "border-border"
+                                            ? "border-green-500 bg-green-50/80 text-green-900 dark:bg-green-950/30 dark:text-green-200"
+                                            : "border-slate-200/90 bg-white dark:border-neutral-800 dark:bg-card"
                                     )}
                                 >
-                                    <span className="mt-0.5 font-semibold text-muted-foreground">{option.label})</span>
-                                    <div className="min-w-0 flex-1">
+                                    <div
+                                        className={cn(
+                                            "flex size-9 min-w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold transition-colors",
+                                            isCorrect
+                                                ? "bg-green-600 text-white"
+                                                : "border-[1.5px] border-blue-primary bg-white text-slate-900 dark:bg-transparent dark:text-slate-100"
+                                        )}
+                                    >
+                                        {option.label}
+                                    </div>
+                                    <div className="min-w-0 flex-1 font-medium text-slate-900 dark:text-slate-100">
                                         {option.format === "image" && option.image ? (
                                             <Image
                                                 src={option.image}
@@ -115,7 +124,7 @@ export default function SharedQuestionCard({ question, index, answersVisible, to
                                             <MathText>{option.text}</MathText>
                                         )}
                                     </div>
-                                    {isCorrect && <Check className="mt-0.5 size-4 shrink-0 text-green-600" />}
+                                    {isCorrect && <Check className="size-4 shrink-0 text-green-600" />}
                                 </li>
                             );
                         })}
